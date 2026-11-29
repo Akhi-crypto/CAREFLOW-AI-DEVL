@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareFlow AI — Automated Triage &amp; Bed Allocation Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Utilitarian · Technical Explainer · Answer-First Compact Hero · Pipeline -> Thresholds -> Vitals Viz -> Routing -> Lifecycle -> Overrides · Inter + IBM Plex Mono · Crisp White #FFFFFF + Deep Slate #0F172A + Deep Teal #115E59 · 0px radius · Emphasis: 3-Tier Priority Rule · Signature: Triage Decision Flow SVG · SVG Flow Diagram + Vitals Threshold Chart */
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #0F766E;
+      --accent-text: #115E59;
+      --accent-2: #B91C1C;
+      --accent-2-text: #991B1B;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .col-full { grid-column: 1 / -1; }
+    .col-left { grid-column: 1 / 5; }
+    .col-right { grid-column: 5 / -1; }
+
+    @media (max-width: 820px) {
+      .col-left, .col-right { grid-column: 1 / -1; }
+    }
+
+    .measure { max-width: 68ch; }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(36px, 4.4vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .deck {
+      margin: 0 0 36px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink2);
+      max-width: 64ch;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 24px;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--hair);
+      padding: 20px 0;
+      margin-bottom: 64px;
+    }
+    .metric-val {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--accent-text);
+      line-height: 1.15;
+    }
+    .metric-lbl {
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 4px;
+    }
+
+    .sec {
+      margin-top: 66px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: clamp(24px, 2.5vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--ink2);
+    }
+
+    figure {
+      margin: 28px 0 8px;
+    }
+    .fig-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    figcaption {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0 12px;
+      font-size: 14px;
+    }
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--mute);
+      padding: 10px 12px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 12px 14px 0;
+      border-bottom: 1px solid var(--hair);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+    td.mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tier-crit { color: var(--accent-2-text); font-weight: 700; }
+    .tier-mod { color: #92400E; font-weight: 700; }
+    .tier-stab { color: var(--accent-text); font-weight: 700; }
+
+    ul.clean {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    ul.clean li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 10px;
+      color: var(--ink2);
+      font-size: 15px;
+    }
+    ul.clean li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    blockquote.pull {
+      margin: 24px 0 0;
+      padding: 16px 0 16px 24px;
+      border-left: 3px solid var(--accent);
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--ink);
+      max-width: 52ch;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CareFlow AI Triages Incoming Patients in Four Deterministic Steps</h1>
+    <p class="deck">
+      Every patient admission passes through vitals threshold screening, clinical red-flag scanning, load-balanced specialist matching, and ward-aware bed allocation—with human override and audit logging built in.
+    </p>
+    <div class="hero-metrics">
+      <div>
+        <div class="metric-val">3 Tiers</div>
+        <div class="metric-lbl">Critical, Moderate, and Stable priority</div>
+      </div>
+      <div>
+        <div class="metric-val">4 Vitals</div>
+        <div class="metric-lbl">SpO2, Heart Rate, Systolic BP, Temp</div>
+      </div>
+      <div>
+        <div class="metric-val">4 Depts</div>
+        <div class="metric-lbl">Cardiology, Pulmonology, Trauma, Gen Med</div>
+      </div>
+      <div>
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">Staff override &amp; audit log coverage</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec">
+    <h2>How the Triage Engine Evaluates Intake Data</h2>
+    <p class="measure">
+      When an intake nurse, assistant doctor, or administrator registers a patient, CareFlow AI reads three inputs simultaneously: live vital signs (<code>SpO2</code>, <code>HR</code>, <code>BP</code>, <code>Temp</code>), predefined symptom checkboxes, and free-text chief complaints. Rather than relying on a single score that can mask an isolated danger sign, the engine evaluates hard physiological thresholds and clinical keywords in strict priority order.
+    </p>
+
+    <figure>
+      <div class="fig-title">CareFlow AI routes each admission through four sequential decision gates</div>
+      <svg viewBox="0 0 720 210" width="100%" role="img" aria-label="Four-step CareFlow AI triage decision flow">
+        <!-- Connector lines -->
+        <line x1="155" y1="85" x2="185" y2="85" stroke="#0F766E" stroke-width="2" />
+        <polygon points="185,80 195,85 185,90" fill="#0F766E" />
+        <line x1="340" y1="85" x2="370" y2="85" stroke="#0F766E" stroke-width="2" />
+        <polygon points="370,80 380,85 370,90" fill="#0F766E" />
+        <line x1="525" y1="85" x2="555" y2="85" stroke="#0F766E" stroke-width="2" />
+        <polygon points="555,80 565,85 555,90" fill="#0F766E" />
+
+        <!-- Step 1 -->
+        <rect x="10" y="35" width="145" height="100" fill="none" stroke="#0F172A" stroke-width="1.5" />
+        <text x="22" y="60" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#115E59">01 INTAKE</text>
+        <text x="22" y="84" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Vitals &amp; Notes</text>
+        <text x="22" y="106" font-family="Inter, sans-serif" font-size="12" fill="#475569">SpO2, HR, BP, Temp</text>
+        <text x="22" y="122" font-family="Inter, sans-serif" font-size="12" fill="#475569">+ Symptom flags</text>
+
+        <!-- Step 2 -->
+        <rect x="195" y="35" width="145" height="100" fill="none" stroke="#0F172A" stroke-width="1.5" />
+        <text x="207" y="60" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#991B1B">02 SEVERITY</text>
+        <text x="207" y="84" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">3-Tier Classifier</text>
+        <text x="207" y="106" font-family="Inter, sans-serif" font-size="12" fill="#475569">Critical / Moderate</text>
+        <text x="207" y="122" font-family="Inter, sans-serif" font-size="12" fill="#475569">/ Stable priority</text>
+
+        <!-- Step 3 -->
+        <rect x="380" y="35" width="145" height="100" fill="none" stroke="#0F172A" stroke-width="1.5" />
+        <text x="392" y="60" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#115E59">03 SPECIALIST</text>
+        <text x="392" y="84" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Doctor Match</text>
+        <text x="392" y="106" font-family="Inter, sans-serif" font-size="12" fill="#475569">Department routing</text>
+        <text x="392" y="122" font-family="Inter, sans-serif" font-size="12" fill="#475569">+ Lowest caseload</text>
+
+        <!-- Step 4 -->
+        <rect x="565" y="35" width="145" height="100" fill="none" stroke="#0F172A" stroke-width="1.5" />
+        <text x="577" y="60" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#115E59">04 RESOURCE</text>
+        <text x="577" y="84" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Bed Allocation</text>
+        <text x="577" y="106" font-family="Inter, sans-serif" font-size="12" fill="#475569">ICU / ER / Ward</text>
+        <text x="577" y="122" font-family="Inter, sans-serif" font-size="12" fill="#475569">live availability</text>
+
+        <!-- Feedback loop -->
+        <path d="M 637 135 L 637 175 L 267 175 L 267 143" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4" />
+        <polygon points="262,145 267,135 272,145" fill="#475569" />
+        <text x="452" y="195" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#475569">Continuous nurse vitals updates auto-escalate to Critical if SpO2 &lt; 92% or HR &gt; 120</text>
+      </svg>
+      <figcaption>Source: CareFlow AI orchestration engine (runAITriageAndAllocation / compute_triage_and_allocation)</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec">
+    <h2>Strict Priority Rules Prevent Under-Triage</h2>
+    <p class="measure">
+      A single critical vital sign or red-flag symptom overrides all normal readings. The classifier checks <strong>Critical</strong> rules first, then <strong>Moderate</strong> rules, and assigns <strong>Stable</strong> only when every vital sign and symptom falls within safe bounds.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Priority Tier</th>
+          <th>Vitals Thresholds</th>
+          <th>Clinical Keyword Triggers</th>
+          <th>System Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="tier-crit">Critical</td>
+          <td class="mono">SpO2 &lt; 92%<br />HR &gt; 120 or &lt; 50 bpm<br />Sys BP &lt; 90 or &gt; 180</td>
+          <td>Chest pain, unconscious, stroke, seizure, severe bleeding, cardiac, anaphylaxis</td>
+          <td>Routes to ICU or ER Bay; triggers critical alert banner</td>
+        </tr>
+        <tr>
+          <td class="tier-mod">Moderate</td>
+          <td class="mono">Temp &ge; 38.5&deg;C<br />SpO2 92&ndash;94%<br />HR 101&ndash;120 bpm</td>
+          <td>Trauma, bleeding, shortness of breath, syncope, hypertension</td>
+          <td>Routes to specialty ward or ER Bay for acute evaluation</td>
+        </tr>
+        <tr>
+          <td class="tier-stab">Stable</td>
+          <td class="mono">All vitals normal</td>
+          <td>No critical or moderate red-flag terms present</td>
+          <td>Assigns to specialty or General Ward A for routine care</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec">
+    <h2>Vitals Thresholds Across Severity Tiers</h2>
+    <p class="measure">
+      Three physiological bounds drive automatic escalation during both initial admission and ongoing nursing checks. If a nurse records a drop in oxygen saturation below 92% or a heart rate spike above 120 bpm on the ward, the patient is immediately promoted to Critical and broadcast to all clinical dashboards.
+    </p>
+
+    <figure>
+      <div class="fig-title">SpO2 below 92% or heart rate above 120 bpm immediately triggers Critical priority</div>
+      <svg viewBox="0 0 700 300" width="100%" role="img" aria-label="Vitals threshold bands for SpO2, Heart Rate, and Systolic BP">
+        <!-- Row 1: SpO2 -->
+        <text x="10" y="55" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">SpO2 (%)</text>
+        <rect x="160" y="35" width="140" height="30" fill="#B91C1C" />
+        <rect x="300" y="35" width="110" height="30" fill="#D97706" />
+        <rect x="410" y="35" width="180" height="30" fill="#0F766E" />
+        <text x="230" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&lt; 92% Crit</text>
+        <text x="355" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">92-94% Mod</text>
+        <text x="500" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&ge; 95% Stable</text>
+
+        <!-- Row 2: Heart Rate -->
+        <text x="10" y="135" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Heart Rate (bpm)</text>
+        <rect x="160" y="115" width="90" height="30" fill="#B91C1C" />
+        <rect x="250" y="115" width="140" height="30" fill="#0F766E" />
+        <rect x="390" y="115" width="100" height="30" fill="#D97706" />
+        <rect x="490" y="115" width="100" height="30" fill="#B91C1C" />
+        <text x="205" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&lt; 50</text>
+        <text x="320" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">50-100 Stable</text>
+        <text x="440" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">101-120</text>
+        <text x="540" y="135" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&gt; 120</text>
+
+        <!-- Row 3: Systolic BP -->
+        <text x="10" y="215" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Systolic BP (mmHg)</text>
+        <rect x="160" y="195" width="110" height="30" fill="#B91C1C" />
+        <rect x="270" y="195" width="210" height="30" fill="#0F766E" />
+        <rect x="480" y="195" width="110" height="30" fill="#B91C1C" />
+        <text x="215" y="215" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&lt; 90 Crit</text>
+        <text x="375" y="215" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">90-180 Normal/Mod</text>
+        <text x="535" y="215" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#FFFFFF">&gt; 180 Crit</text>
+
+        <!-- Legend -->
+        <rect x="160" y="260" width="14" height="14" fill="#B91C1C" />
+        <text x="180" y="272" font-family="Inter, sans-serif" font-size="13" fill="#334155">Critical Escalation</text>
+        <rect x="315" y="260" width="14" height="14" fill="#D97706" />
+        <text x="335" y="272" font-family="Inter, sans-serif" font-size="13" fill="#334155">Moderate Priority</text>
+        <rect x="465" y="260" width="14" height="14" fill="#0F766E" />
+        <text x="485" y="272" font-family="Inter, sans-serif" font-size="13" fill="#334155">Stable Range</text>
+      </svg>
+      <figcaption>Units: SpO2 (%), Heart Rate (bpm), Systolic Blood Pressure (mmHg). Temperature &ge; 38.5&deg;C triggers Moderate.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec grid-12">
+    <div class="col-left">
+      <h2>Department Routing &amp; Load-Balanced Doctor Assignment</h2>
+    </div>
+    <div class="col-right">
+      <p>
+        Once severity is locked, CareFlow AI scans the patient's symptom profile to select the right specialty department and balances workload across on-duty physicians. Instead of assigning every new case to the same senior doctor, it counts active (non-discharged) patients per doctor and routes the case to the specialist with the lowest current caseload.
+      </p>
+      <ul class="clean">
+        <li><strong>Cardiology:</strong> Triggered by chest pain, cardiac history, palpitations, hypertension, or tachycardia.</li>
+        <li><strong>Pulmonology:</strong> Triggered by cough, shortness of breath, dyspnea, pneumonia flags, or <code>SpO2 &lt; 94%</code>.</li>
+        <li><strong>Emergency &amp; Trauma:</strong> Triggered by trauma, bleeding, road accidents, fractures, lacerations, or syncope.</li>
+        <li><strong>General Medicine:</strong> Default routing when no organ-specific red flags are present.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Ward Preference Order &amp; Bed Turnover Lifecycle</h2>
+    <p class="measure">
+      The bed allocator checks live bed status so two patients are never double-booked. Beds move strictly through three states: <code>Available</code> on standby, <code>Occupied</code> upon admission, and <code>Cleaning</code> upon discharge or transfer until ward staff mark them sanitized and <code>Available</code> again.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Assigned Severity</th>
+          <th>Primary Ward Preference</th>
+          <th>Secondary Fallback</th>
+          <th>Overflow Rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="tier-crit">Critical</td>
+          <td>ICU (<code>ICU-01</code> to <code>ICU-04</code>)</td>
+          <td>Emergency Bay</td>
+          <td>Any available hospital bed or priority waitlist</td>
+        </tr>
+        <tr>
+          <td class="tier-mod">Moderate</td>
+          <td>Matched Specialty Ward</td>
+          <td>General Ward A</td>
+          <td>Any available hospital bed</td>
+        </tr>
+        <tr>
+          <td class="tier-stab">Stable</td>
+          <td>Matched Specialty Ward</td>
+          <td>General Ward A</td>
+          <td>Any available hospital bed</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec">
+    <h2>Human-in-the-Loop Overrides Keep Clinicians in Control</h2>
+    <p class="measure">
+      CareFlow AI is designed as clinical decision support—never an unchangeable black box. Authorized clinical staff (<strong>Admin</strong>, <strong>Head Nurse</strong>, and <strong>Attending Doctor</strong>) can override the AI-assigned severity tier, physician, or bed at any point from the patient's chart.
+    </p>
+    <blockquote class="pull">
+      When a clinician overrides a bed, the previous bed automatically transitions to Cleaning, the new bed locks to Occupied, and an immutable audit record is written to the hospital activity log.
+    </blockquote>
+  </section>
+
+</body>
+</html>

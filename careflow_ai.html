@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareFlow AI — Smart Hospital Management &amp; AI Patient Coordination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .pulse-dot { animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulseRing { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal Container -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modalContent" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- LOGIN / ROLE PORTAL SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Hero Panel -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center">
+            <svg class="w-6 h-6 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight">CareFlow AI</h1>
+            <p class="text-xs text-teal-300 font-medium">Smart Hospital Resource &amp; Patient Coordination</p>
+          </div>
+        </div>
+        <h2 class="text-2xl lg:text-3xl font-bold leading-snug mb-3 text-white">
+          Hospital Operations &amp; Clinical Coordination Portal
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed mb-8">
+          Unified workspace for patient intake, ward bed management, physician clinical notes, nursing schedules, and verified family updates.
+        </p>
+        <div class="space-y-3 text-xs text-slate-300 border-t border-white/10 pt-6">
+          <div class="flex items-center justify-between"><span>Active Wards</span><span class="font-semibold text-white">ICU, ER, Cardiology, Pulmonology, General</span></div>
+          <div class="flex items-center justify-between"><span>Access Control</span><span class="font-semibold text-white">6 Role-Based Workspaces</span></div>
+          <div class="flex items-center justify-between"><span>Clinical Records</span><span class="font-semibold text-white">Doctor Sign-Off Required</span></div>
+        </div>
+      </div>
+      <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+        <span>CareFlow AI v2.4 • Clinical Operations Suite</span>
+        <button id="resetDemoBtnLogin" type="button" class="text-teal-300 hover:text-teal-200 underline">Reset Demo Data</button>
+      </div>
+    </div>
+
+    <!-- Right Auth Panel -->
+    <div class="lg:w-7/12 p-6 sm:p-10 lg:p-14 flex items-center justify-center bg-slate-50">
+      <div class="w-full max-w-lg">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h3 class="text-xl font-bold text-slate-900 mb-1">Sign in to CareFlow AI</h3>
+          <p class="text-sm text-slate-500 mb-6">Authenticate with staff credentials or select a demo role below to inspect each dashboard.</p>
+
+          <form id="loginForm" class="space-y-4 mb-6">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Select Role / Account</label>
+              <select id="loginUserSelect" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Access PIN / Passcode</label>
+                <input id="loginPinInput" type="password" value="admin123" placeholder="Enter role passcode" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div id="familyCodeWrapper" class="hidden">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Patient Access Code</label>
+                <input id="familyPatientCode" type="text" value="CF-1001" placeholder="e.g. CF-1001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+            <p id="loginError" class="hidden text-xs text-rose-600 font-medium"></p>
+            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
+              Sign In to Workspace
+            </button>
+          </form>
+
+          <div class="border-t border-slate-200 pt-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick-Fill Role Credentials</span>
+              <span class="text-[11px] text-slate-400">Role-specific passcode</span>
+            </div>
+            <div id="quickRoleButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Emergency Broadcast Banner -->
+    <div id="emergencyBanner" class="hidden bg-rose-600 text-white px-4 py-2 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-white pulse-dot inline-block"></span>
+        <span id="emergencyBannerText"></span>
+      </div>
+      <button id="dismissEmergencyBanner" type="button" class="text-white/80 hover:text-white text-xs underline shrink-0">Acknowledge</button>
+    </div>
+
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900 text-base">CareFlow AI</span>
+              <span id="headerRoleBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"></span>
+            </div>
+            <p id="headerUserSubtitle" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+
+
+          <!-- Emergency Alert Trigger (Clinical Staff) -->
+          <button id="triggerCodeBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+            Code Alert
+          </button>
+
+          <!-- Notifications -->
+          <div class="relative">
+            <button id="notifBellBtn" type="button" class="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span id="notifBadge" class="hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-40 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                <span class="font-semibold text-sm text-slate-900">Real-Time Alerts</span>
+                <button id="markAllReadBtn" type="button" class="text-xs text-teal-600 hover:underline font-medium">Mark all read</button>
+              </div>
+              <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Layout -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white border-r border-slate-200 p-4 justify-between">
+        <nav id="sidebarNav" class="space-y-1"></nav>
+        <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Hospital Capacity</div>
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-800 mb-1.5">
+              <span>Beds Occupied</span>
+              <span id="sidebarBedRatio">0 / 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div id="sidebarBedBar" class="bg-teal-600 h-1.5 rounded-full transition-all" style="width:0%"></div>
+            </div>
+          </div>
+          <button id="resetDemoBtnApp" type="button" class="w-full text-xs text-slate-500 hover:text-slate-800 py-1.5 rounded-lg hover:bg-slate-100 transition">
+            Reset Demo Dataset
+          </button>
+        </div>
+      </aside>
+
+      <!-- Mobile Drawer -->
+      <div id="mobileDrawer" class="hidden fixed inset-0 z-40 lg:hidden">
+        <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-slate-900/50"></div>
+        <div class="relative w-64 max-w-[80vw] bg-white h-full p-4 flex flex-col justify-between z-50">
+          <div>
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+              <span class="font-bold text-slate-900">Navigation</span>
+              <button id="closeMobileDrawer" type="button" class="p-1 text-slate-500 hover:text-slate-800">✕</button>
+            </div>
+
+            <nav id="mobileNav" class="space-y-1"></nav>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 overflow-x-hidden"></main>
+    </div>
+  </div>
+
+<script>
+// ============================================================
+// CAREFLOW AI — UNIFIED STATE, RBAC, NLP & WORKFLOW ENGINE
+// ============================================================
+
+const STORAGE_KEY = 'careflow_ai_state_v2';
+
+const ROLES = {
+  admin: { id: 'admin', label: 'Admin / Hospital Head', short: 'Admin', color: 'indigo' },
+  head_nurse: { id: 'head_nurse', label: 'Head Nurse', short: 'Head Nurse', color: 'purple' },
+  nurse: { id: 'nurse', label: 'Staff Nurse', short: 'Nurse', color: 'teal' },
+  doctor: { id: 'doctor', label: 'Attending Doctor', short: 'Doctor', color: 'sky' },
+  assistant_doctor: { id: 'assistant_doctor', label: 'Assistant Doctor', short: 'Asst. Doctor', color: 'cyan' },
+  family: { id: 'family', label: 'Family Member', short: 'Family Portal', color: 'amber' }
+};
+
+const USERS = [
+  { id: 'u_admin', name: 'Dr. Arvind Kulkarni', role: 'admin', department: 'Hospital Administration', pin: 'admin123', status: 'On Duty' },
+  { id: 'u_hn', name: 'Meera Deshmukh, RN', role: 'head_nurse', department: 'Central Nursing Command', pin: 'hn123', status: 'On Duty' },
+  { id: 'u_nurse1', name: 'Priya Nair, RN', role: 'nurse', department: 'ICU & General Wards', pin: 'nurse123', status: 'On Duty' },
+  { id: 'u_doc1', name: 'Dr. Siddharth Rao', role: 'doctor', department: 'Cardiology & Acute Care', pin: 'doc123', status: 'On Duty' },
+  { id: 'u_adoc1', name: 'Dr. Kabir Verma', role: 'assistant_doctor', department: 'Emergency & Internal Med', pin: 'adoc123', status: 'On Duty' },
+  { id: 'u_fam1', name: 'Suresh Patil (Family)', role: 'family', department: 'Verified Family Access', pin: 'fam123', linkedPatientId: 'CF-1001', status: 'Verified' }
+];
+
+const WARDS = ['ICU', 'Emergency Bay', 'Cardiology Ward', 'Pulmonology Ward', 'General Ward A'];
+
+const PREDEFINED_SYMPTOMS = [
+  'Chest Pain', 'Shortness of Breath', 'High Fever', 'Dizziness / Syncope',
+  'Persistent Cough', 'Abdominal Pain', 'Headache / Migraine', 'Hypertension Spike',
+  'Tachycardia', 'Low SpO2', 'Nausea / Vomiting', 'Trauma / Bleeding'
+];
+
+function createDefaultState() {
+  return {
+    currentUserId: null,
+    activeTab: 'dashboard',
+    emergencyBanner: null,
+    selectedPatientId: 'CF-1001',
+    searchQuery: '',
+    severityFilter: 'ALL',
+    statusFilter: 'ALL',
+    activeChatChannel: '#ER-Triage',
+    beds: [
+      { id: 'ICU-01', ward: 'ICU', status: 'Occupied', patientId: 'CF-1001' },
+      { id: 'ICU-02', ward: 'ICU', status: 'Occupied', patientId: 'CF-1002' },
+      { id: 'ICU-03', ward: 'ICU', status: 'Available', patientId: null },
+      { id: 'ICU-04', ward: 'ICU', status: 'Available', patientId: null },
+      { id: 'ER-01', ward: 'Emergency Bay', status: 'Occupied', patientId: 'CF-1003' },
+      { id: 'ER-02', ward: 'Emergency Bay', status: 'Available', patientId: null },
+      { id: 'ER-03', ward: 'Emergency Bay', status: 'Cleaning', patientId: null },
+      { id: 'CARD-01', ward: 'Cardiology Ward', status: 'Occupied', patientId: 'CF-1004' },
+      { id: 'CARD-02', ward: 'Cardiology Ward', status: 'Available', patientId: null },
+      { id: 'CARD-03', ward: 'Cardiology Ward', status: 'Available', patientId: null },
+      { id: 'PULM-01', ward: 'Pulmonology Ward', status: 'Occupied', patientId: 'CF-1005' },
+      { id: 'PULM-02', ward: 'Pulmonology Ward', status: 'Available', patientId: null },
+      { id: 'GEN-01', ward: 'General Ward A', status: 'Occupied', patientId: 'CF-1006' },
+      { id: 'GEN-02', ward: 'General Ward A', status: 'Available', patientId: null },
+      { id: 'GEN-03', ward: 'General Ward A', status: 'Available', patientId: null },
+      { id: 'GEN-04', ward: 'General Ward A', status: 'Available', patientId: null }
+    ],
+    patients: [
+      {
+        id: 'CF-1001',
+        name: 'Rajesh Patil',
+        age: 58,
+        gender: 'Male',
+        contact: '+91 98220 11234',
+        familyContact: 'Suresh Patil (Son) • PIN: 1234',
+        admittedAt: '2026-11-18 08:15',
+        status: 'Admitted - Critical Care',
+        severity: 'Critical',
+        department: 'Cardiology',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'ICU-01',
+        chiefComplaint: 'Acute substernal chest pain radiating to left arm with diaphoresis',
+        symptoms: ['Chest Pain', 'Shortness of Breath', 'Tachycardia'],
+        vitals: { bp: '168/98', hr: 118, spo2: 91, temp: 37.1, rr: 24, updatedAt: '10 mins ago' },
+        clinicalNotes: [
+          {
+            id: 'note_1',
+            author: 'Dr. Siddharth Rao',
+            role: 'Attending Doctor',
+            timestamp: '2026-11-18 09:00',
+            rawText: 'Patient presented with acute substernal chest pain, diaphoresis, SpO2 91%, HR 118 bpm. Troponin-I elevated. Suspect Acute Coronary Syndrome (NSTEMI). Start dual antiplatelet therapy, IV nitroglycerin, continuous ECG monitoring.',
+            aiSummary: {
+              symptoms: ['Substernal chest pain', 'Diaphoresis', 'Dyspnea', 'Tachycardia (118 bpm)'],
+              possibleCauses: ['Acute Coronary Syndrome (NSTEMI)', 'Unstable Angina'],
+              diagnosis: 'Suspected Non-ST Elevation Myocardial Infarction (NSTEMI)',
+              medications: ['Aspirin 325mg PO stat', 'Clopidogrel 300mg loading', 'Atorvastatin 80mg', 'IV Nitroglycerin titrated'],
+              treatmentPlan: 'Continuous telemetry in ICU-01, serial Troponin every 4h, urgent Cardiology catheterization eval.',
+              riskLevel: 'High — ICU Monitoring Required'
+            },
+            approved: true,
+            approvedBy: 'Dr. Siddharth Rao'
+          }
+        ],
+        medications: [
+          { id: 'med_1', name: 'Aspirin 325mg', schedule: '09:00 AM', status: 'Given', givenBy: 'Priya Nair, RN' },
+          { id: 'med_2', name: 'IV Nitroglycerin', schedule: 'Continuous', status: 'Active', givenBy: 'Priya Nair, RN' },
+          { id: 'med_3', name: 'Atorvastatin 80mg', schedule: '09:00 PM', status: 'Pending', givenBy: null }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 09:15', author: 'Dr. Siddharth Rao', text: 'Mr. Patil has been stabilized in ICU-01 under close cardiac monitoring. Medications have been started and he is resting comfortably.' }
+        ]
+      },
+      {
+        id: 'CF-1002',
+        name: 'Sunita Kulkarni',
+        age: 66,
+        gender: 'Female',
+        contact: '+91 97654 22109',
+        familyContact: 'Neha Kulkarni (Daughter)',
+        admittedAt: '2026-11-18 10:30',
+        status: 'Admitted - ICU Monitoring',
+        severity: 'Critical',
+        department: 'Pulmonology',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'ICU-02',
+        chiefComplaint: 'Severe dyspnea, high fever, and hypoxemia',
+        symptoms: ['Shortness of Breath', 'High Fever', 'Low SpO2', 'Persistent Cough'],
+        vitals: { bp: '132/84', hr: 112, spo2: 88, temp: 39.2, rr: 28, updatedAt: '18 mins ago' },
+        clinicalNotes: [],
+        medications: [
+          { id: 'med_4', name: 'Ceftriaxone 1g IV', schedule: '02:00 PM', status: 'Pending', givenBy: null },
+          { id: 'med_5', name: 'O2 Therapy 4L/min', schedule: 'Continuous', status: 'Active', givenBy: 'Priya Nair, RN' }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 11:00', author: 'Dr. Ananya Sharma', text: 'Mrs. Kulkarni is receiving oxygen support and IV antibiotics in the Pulmonology ICU. Her breathing is being closely monitored.' }
+        ]
+      },
+      {
+        id: 'CF-1003',
+        name: 'Aman Verma',
+        age: 31,
+        gender: 'Male',
+        contact: '+91 99112 44556',
+        familyContact: 'Ritu Verma (Wife)',
+        admittedAt: '2026-11-18 14:20',
+        status: 'ER Triage & Evaluation',
+        severity: 'Moderate',
+        department: 'Emergency & Trauma',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'ER-01',
+        chiefComplaint: 'Minor road traffic accident, right forearm laceration and dizziness',
+        symptoms: ['Trauma / Bleeding', 'Dizziness / Syncope'],
+        vitals: { bp: '118/76', hr: 96, spo2: 98, temp: 36.8, rr: 18, updatedAt: '25 mins ago' },
+        clinicalNotes: [],
+        medications: [
+          { id: 'med_6', name: 'Tetanus Toxoid 0.5mL IM', schedule: '03:00 PM', status: 'Given', givenBy: 'Rohan Joshi, RN' },
+          { id: 'med_7', name: 'Paracetamol 650mg PO', schedule: '06:00 PM', status: 'Pending', givenBy: null }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 14:45', author: 'Dr. Vikram Mehta', text: 'Aman is stable in Emergency Bay ER-01. Wound dressing is complete and an X-ray has been ordered.' }
+        ]
+      },
+      {
+        id: 'CF-1004',
+        name: 'harishchandra More',
+        age: 52,
+        gender: 'Male',
+        contact: '+91 98111 77889',
+        familyContact: 'Anil More (Brother)',
+        admittedAt: '2026-11-17 16:00',
+        status: 'Ward Recovery',
+        severity: 'Moderate',
+        department: 'Cardiology',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'CARD-01',
+        chiefComplaint: 'Hypertensive urgency now controlled, mild palpitations',
+        symptoms: ['Hypertension Spike', 'Headache / Migraine'],
+        vitals: { bp: '142/88', hr: 82, spo2: 97, temp: 36.7, rr: 16, updatedAt: '1 hr ago' },
+        clinicalNotes: [],
+        medications: [
+          { id: 'med_8', name: 'Amlodipine 5mg PO', schedule: '08:00 AM', status: 'Given', givenBy: 'Rohan Joshi, RN' }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 09:30', author: 'Dr. Siddharth Rao', text: 'Blood pressure is trending down nicely. Continuing oral medication in Cardiology Ward.' }
+        ]
+      },
+      {
+        id: 'CF-1005',
+        name: 'Deepa Nair',
+        age: 44,
+        gender: 'Female',
+        contact: '+91 98234 55667',
+        familyContact: 'Karthik Nair (Husband)',
+        admittedAt: '2026-11-17 11:10',
+        status: 'Ward Recovery',
+        severity: 'Stable',
+        department: 'Pulmonology',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'PULM-01',
+        chiefComplaint: 'Acute bronchitis flare-up, responding well to nebulization',
+        symptoms: ['Persistent Cough'],
+        vitals: { bp: '120/78', hr: 76, spo2: 98, temp: 36.9, rr: 16, updatedAt: '2 hrs ago' },
+        clinicalNotes: [],
+        medications: [
+          { id: 'med_9', name: 'Budesonide Nebulizer', schedule: '04:00 PM', status: 'Pending', givenBy: null }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 10:00', author: 'Dr. Ananya Sharma', text: 'Deepa is stable and responding well to nebulization therapy. Likely ready for discharge tomorrow.' }
+        ]
+      },
+      {
+        id: 'CF-1006',
+        name: 'Mohan Bansal',
+        age: 39,
+        gender: 'Male',
+        contact: '+91 97123 66778',
+        familyContact: 'Pooja Bansal (Wife)',
+        admittedAt: '2026-11-18 07:45',
+        status: 'Observation',
+        severity: 'Stable',
+        department: 'General Medicine',
+        assignedDoctorId: 'u_doc1',
+        assignedNurseId: 'u_nurse1',
+        bedId: 'GEN-01',
+        chiefComplaint: 'Acute gastroenteritis and mild dehydration',
+        symptoms: ['Abdominal Pain', 'Nausea / Vomiting'],
+        vitals: { bp: '116/74', hr: 84, spo2: 99, temp: 37.4, rr: 16, updatedAt: '45 mins ago' },
+        clinicalNotes: [],
+        medications: [
+          { id: 'med_10', name: 'Ondansetron 4mg IV', schedule: '12:00 PM', status: 'Given', givenBy: 'Rohan Joshi, RN' }
+        ],
+        familyUpdates: [
+          { time: '2026-11-18 12:30', author: 'Dr. Kavita Iyer', text: 'Mohan is hydrated and resting comfortably in General Ward A.' }
+        ]
+      }
+    ],
+    nursingTasks: [
+      { id: 'task_1', patientId: 'CF-1001', assignedTo: 'u_nurse1', title: 'Hourly ECG & Troponin Blood Draw', priority: 'Critical', due: '15 mins', completed: false },
+      { id: 'task_2', patientId: 'CF-1002', assignedTo: 'u_nurse1', title: 'Check SpO2 & Titrate O2 Nasal Cannula', priority: 'Critical', due: 'Now', completed: false },
+      { id: 'task_3', patientId: 'CF-1003', assignedTo: 'u_nurse1', title: 'Escort to Radiology for Forearm X-Ray', priority: 'Moderate', due: '30 mins', completed: false },
+      { id: 'task_4', patientId: 'CF-1004', assignedTo: 'u_nurse1', title: 'Evening BP Monitoring & Med Check', priority: 'Routine', due: '06:00 PM', completed: true }
+    ],
+    handoverNotes: [
+      { id: 'ho_1', author: 'Priya Nair, RN', shift: 'Morning -> Evening', time: '2026-11-18 14:00', note: 'ICU-01 (Rajesh Patil) stable on IV Nitro; watch BP closely. ICU-02 (Sunita Kulkarni) SpO2 dipped to 88% at 13:45, O2 increased to 4L/min.' }
+    ],
+    bottleneckAlerts: [
+      { id: 'bn_1', department: 'Pharmacy', severity: 'High', prediction: 'Predicted 28-min IV antibiotic fulfillment delay between 17:00–19:00 due to ICU surge.', action: 'Pre-stage ICU-02 Ceftriaxone & notify night pharmacist', resolved: false },
+      { id: 'bn_2', department: 'Housekeeping', severity: 'Medium', prediction: 'ER-03 bed turnover pending sanitization (18 min backlog).', action: 'Dispatch rapid sanitization team to ER-03', resolved: false },
+      { id: 'bn_3', department: 'Radiology', severity: 'Low', prediction: 'Portable X-ray queue at 3 pending requests.', action: 'Prioritize ER-01 trauma film', resolved: false }
+    ],
+    notifications: [
+      { id: 'n_1', text: 'CRITICAL VITALS: Sunita Kulkarni (ICU-02) SpO2 at 88%', time: '18 mins ago', type: 'critical', read: false },
+      { id: 'n_2', text: 'AI Bottleneck Radar: Pharmacy IV turnaround delay predicted', time: '32 mins ago', type: 'warning', read: false },
+      { id: 'n_3', text: 'Dr. Siddharth Rao approved AI Clinical Summary for CF-1001', time: '1 hr ago', type: 'info', read: true }
+    ],
+    chatMessages: [
+      { id: 'm_1', channel: '#ER-Triage', sender: 'Dr. Vikram Mehta', role: 'Doctor', time: '14:25', text: 'Aman Verma (CF-1003) triaged to ER-01. Needs forearm X-ray once radiology clears.' },
+      { id: 'm_2', channel: '#ICU-Floor', sender: 'Priya Nair, RN', role: 'Nurse', time: '14:40', text: 'ICU-02 SpO2 improved to 91% after 4L O2. Keeping close watch.' },
+      { id: 'm_3', channel: '#Pharmacy-Sync', sender: 'Meera Deshmukh, RN', role: 'Head Nurse', time: '14:52', text: 'Expediting Ceftriaxone 1g IV for ICU-02 to avoid evening bottleneck.' }
+    ],
+    activityLogs: [
+      { id: 'log_1', time: '2026-11-18 14:20', actor: 'Dr. Vikram Mehta', role: 'Doctor', action: 'Admitted Aman Verma (CF-1003) -> Auto-allocated ER-01 [Moderate]' },
+      { id: 'log_2', time: '2026-11-18 10:30', actor: 'Meera Deshmukh, RN', role: 'Head Nurse', action: 'Admitted Sunita Kulkarni (CF-1002) -> Auto-allocated ICU-02 [Critical]' },
+      { id: 'log_3', time: '2026-11-18 09:05', actor: 'Dr. Siddharth Rao', role: 'Doctor', action: 'Approved AI Clinical Summary for Rajesh Patil (CF-1001)' }
+    ]
+  };
+}
+
+let state = loadState();
+let chartInstances = {};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.patients) && Array.isArray(parsed.beds)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return createDefaultState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function getCurrentUser() {
+  return USERS.find(u => u.id === state.currentUserId) || null;
+}
+
+function getUserById(id) {
+  return USERS.find(u => u.id === id) || { name: 'Unassigned', department: '' };
+}
+
+function getNowStr() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function addLog(action) {
+  const u = getCurrentUser();
+  state.activityLogs.unshift({
+    id: 'log_' + Date.now(),
+    time: getNowStr(),
+    actor: u ? u.name : 'System',
+    role: u ? ROLES[u.role].short : 'System',
+    action
+  });
+}
+
+function addNotification(text, type = 'info') {
+  state.notifications.unshift({
+    id: 'n_' + Date.now(),
+    text,
+    time: 'Just now',
+    type,
+    read: false
+  });
+}
+
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const colors = {
+    success: 'bg-emerald-600 text-white',
+    error: 'bg-rose-600 text-white',
+    warning: 'bg-amber-500 text-white',
+    info: 'bg-slate-800 text-white'
+  };
+  const el = document.createElement('div');
+  el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto flex items-center justify-between gap-3 transition-all`;
+  el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="opacity-80 hover:opacity-100 font-bold">✕</button>`;
+  el.querySelector('button').addEventListener('click', () => el.remove());
+  container.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 4500);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ============================================================
+// AI TRIAGE, ALLOCATION & CLINICAL NLP ENGINE
+// ============================================================
+
+function runAITriageAndAllocation(symptoms, vitals, complaintText) {
+  const text = (complaintText + ' ' + symptoms.join(' ')).toLowerCase();
+  const spo2 = Number(vitals.spo2) || 98;
+  const hr = Number(vitals.hr) || 80;
+  const temp = Number(vitals.temp) || 37;
+  const sysBp = Number((String(vitals.bp || '120/80').split('/')[0])) || 120;
+
+  let severity = 'Stable';
+  let reasons = [];
+
+  if (spo2 < 92) { severity = 'Critical'; reasons.push(`Hypoxemia (SpO2 ${spo2}%)`); }
+  if (hr > 120 || hr < 50) { severity = 'Critical'; reasons.push(`Abnormal HR (${hr} bpm)`); }
+  if (sysBp < 90 || sysBp > 180) { severity = 'Critical'; reasons.push(`Critical BP (${vitals.bp})`); }
+  if (/chest pain|unconscious|stroke|seizure|severe bleeding|cardiac|anaphylaxis/.test(text)) {
+    severity = 'Critical';
+    reasons.push('High-risk clinical red flag');
+  }
+
+  if (severity !== 'Critical') {
+    if (temp >= 38.5 || spo2 < 95 || hr > 100 || /trauma|bleeding|fracture|shortness of breath|syncope|hypertension/.test(text)) {
+      severity = 'Moderate';
+      reasons.push('Requires prompt acute evaluation');
+    } else {
+      reasons.push('Vitals within stable parameters');
+    }
+  }
+
+  let department = 'General Medicine';
+  if (/chest pain|cardiac|palpitation|hypertension|tachycardia|bp/.test(text)) department = 'Cardiology';
+  else if (/cough|breath|dyspnea|spo2|lung|asthma|pneumonia/.test(text) || spo2 < 94) department = 'Pulmonology';
+  else if (/trauma|bleeding|accident|fracture|laceration|headache|syncope/.test(text)) department = 'Emergency & Trauma';
+
+  // Pick doctor in department with lowest active load
+  const deptDocs = USERS.filter(u => u.role === 'doctor' && u.department === department);
+  const candidateDocs = deptDocs.length ? deptDocs : USERS.filter(u => u.role === 'doctor');
+  candidateDocs.sort((a, b) => {
+    const loadA = state.patients.filter(p => p.assignedDoctorId === a.id && p.status !== 'Discharged').length;
+    const loadB = state.patients.filter(p => p.assignedDoctorId === b.id && p.status !== 'Discharged').length;
+    return loadA - loadB;
+  });
+  const recommendedDoc = candidateDocs[0];
+
+  // Auto-allocate bed based on severity & department
+  const preferredWards = severity === 'Critical'
+    ? ['ICU', 'Emergency Bay']
+    : department === 'Cardiology'
+      ? ['Cardiology Ward', 'General Ward A']
+      : department === 'Pulmonology'
+        ? ['Pulmonology Ward', 'General Ward A']
+        : department === 'Emergency & Trauma'
+          ? ['Emergency Bay', 'General Ward A']
+          : ['General Ward A'];
+
+  let allocatedBed = null;
+  for (const w of preferredWards) {
+    allocatedBed = state.beds.find(b => b.ward === w && b.status === 'Available');
+    if (allocatedBed) break;
+  }
+  if (!allocatedBed) {
+    allocatedBed = state.beds.find(b => b.status === 'Available') || null;
+  }
+
+  return { severity, reasons, department, recommendedDoc, allocatedBed };
+}
+
+function analyzeClinicalNotesNLP(selectedSymptoms, rawNotes, patient) {
+  const combined = (selectedSymptoms.join(' ') + ' ' + rawNotes).toLowerCase();
+  const extractedSymptoms = [...new Set([
+    ...selectedSymptoms,
+    ...(combined.includes('fever') ? ['Pyrexia / Fever'] : []),
+    ...(combined.includes('cough') ? ['Productive/Dry Cough'] : []),
+    ...(combined.includes('chest') ? ['Thoracic / Chest Discomfort'] : []),
+    ...(combined.includes('breath') || combined.includes('dyspnea') ? ['Dyspnea'] : []),
+    ...(combined.includes('pain') ? ['Localized Pain'] : []),
+    ...(combined.includes('dizzy') || combined.includes('vertigo') ? ['Dizziness'] : []),
+    ...(combined.includes('nausea') || combined.includes('vomit') ? ['GI Distress / Nausea'] : [])
+  ])];
+
+  const possibleCauses = [];
+  let diagnosis = 'Acute Symptomatic Presentation — Under Evaluation';
+  const medications = [];
+  let treatmentPlan = '';
+
+  if (/chest|cardiac|troponin|nstemi|angina|ecg/.test(combined)) {
+    possibleCauses.push('Acute Coronary Syndrome (ACS)', 'Hypertensive Heart Strain', 'Costochondritis');
+    diagnosis = 'Suspected Acute Coronary Syndrome / Cardiac Ischemia';
+    medications.push('Aspirin 325mg PO stat', 'Atorvastatin 40-80mg OD', 'Sublingual Nitroglycerin PRN');
+    treatmentPlan = 'Continuous telemetry monitoring, serial Troponin-I at 0/4/8h, 12-lead ECG, Cardiology consult.';
+  } else if (/breath|spo2|pneumonia|cough|asthma|bronch|lung/.test(combined)) {
+    possibleCauses.push('Community-Acquired Pneumonia', 'Acute Bronchitis / COPD Exacerbation', 'Viral Lower Respiratory Infection');
+    diagnosis = 'Acute Lower Respiratory Tract Infection / Hypoxemia';
+    medications.push('Ceftriaxone 1g IV q12h', 'Salbutamol + Budesonide Nebulization q6h', 'Paracetamol 650mg PRN fever');
+    treatmentPlan = 'Supplemental O2 to maintain SpO2 >= 94%, Chest X-Ray PA, CBC & CRP panel, respiratory physiotherapy.';
+  } else if (/trauma|laceration|fracture|bleeding|fall|accident/.test(combined)) {
+    possibleCauses.push('Blunt / Penetrating Soft Tissue Trauma', 'Musculoskeletal Strain or Fracture');
+    diagnosis = 'Acute Traumatic Injury — Post-Stabilization';
+    medications.push('Tetanus Toxoid 0.5mL IM', 'Paracetamol 650mg TDS', 'Amoxicillin-Clavulanate 625mg BD');
+    treatmentPlan = 'Wound irrigation & sterile dressing, X-ray imaging of affected site, neurovascular checks q2h.';
+  } else if (/abdomen|gastro|vomit|dehydration|diarrhea/.test(combined)) {
+    possibleCauses.push('Acute Gastroenteritis', 'Electrolyte Imbalance', 'Acid Peptic Disease');
+    diagnosis = 'Acute Gastroenteritis with Mild Dehydration';
+    medications.push('Ondansetron 4mg IV/PO PRN', 'Pantoprazole 40mg OD', 'ORS / Ringer Lactate IV Hydration');
+    treatmentPlan = 'IV fluid resuscitation, bland diet progression, stool/electrolyte panel if symptoms persist >24h.';
+  } else {
+    possibleCauses.push('Acute Viral Syndrome', 'Stress / Autonomic Dysregulation', 'Metabolic Workup Pending');
+    diagnosis = 'Undifferentiated Acute Illness — Observation';
+    medications.push('Paracetamol 650mg PO PRN', 'Multivitamin & Hydration Support');
+    treatmentPlan = 'Routine vital signs every 4 hours, baseline CBC/CMP lab panel, clinical reassessment in 6 hours.';
+  }
+
+  const riskLevel = patient.severity === 'Critical'
+    ? 'High — Escalate & Monitor in Critical Care'
+    : patient.severity === 'Moderate'
+      ? 'Moderate — Active Ward/ER Observation'
+      : 'Low — Routine Ward Care';
+
+  const observations = `Vitals: BP ${patient.vitals.bp}, HR ${patient.vitals.hr} bpm, SpO2 ${patient.vitals.spo2}%, Temp ${patient.vitals.temp}°C. ${rawNotes ? 'Exam notes reviewed.' : 'Based on intake findings.'}`;
+  const warnings = patient.severity === 'Critical'
+    ? 'HIGH PRIORITY: Immediate continuous monitoring required. Escalate to ICU/Rapid Response if SpO2 < 90% or acute hemodynamic drop.'
+    : 'Monitor vitals every 4 hours; report fever > 38.5°C, worsening pain, or respiratory distress immediately.';
+
+  return {
+    symptoms: extractedSymptoms.length ? extractedSymptoms : ['General malaise'],
+    observations,
+    possibleCauses,
+    diagnosis,
+    medications,
+    treatmentPlan,
+    warnings,
+    riskLevel
+  };
+}
+
+// ============================================================
+// LOGIN & NAVIGATION RENDERING
+// ============================================================
+
+function initLoginScreen() {
+  const select = document.getElementById('loginUserSelect');
+  select.innerHTML = USERS.map(u => `<option value="${u.id}">${escapeHtml(u.name)} — ${escapeHtml(ROLES[u.role].label)}</option>`).join('');
+
+  const quick = document.getElementById('quickRoleButtons');
+  const roleDemos = [
+    { role: 'admin', userId: 'u_admin', label: 'Admin Head' },
+    { role: 'head_nurse', userId: 'u_hn', label: 'Head Nurse' },
+    { role: 'nurse', userId: 'u_nurse1', label: 'Staff Nurse' },
+    { role: 'doctor', userId: 'u_doc1', label: 'Doctor' },
+    { role: 'assistant_doctor', userId: 'u_adoc1', label: 'Asst. Doctor' },
+    { role: 'family', userId: 'u_fam1', label: 'Family Portal' }
+  ];
+  quick.innerHTML = roleDemos.map(d => `
+    <button type="button" data-quick-user="${d.userId}" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 text-xs font-semibold text-slate-700 transition text-left">
+      ${escapeHtml(d.label)}
+    </button>
+  `).join('');
+
+  quick.querySelectorAll('[data-quick-user]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const uid = btn.getAttribute('data-quick-user');
+      const u = getUserById(uid);
+      select.value = uid;
+      document.getElementById('loginPinInput').value = u.pin;
+      document.getElementById('familyCodeWrapper').classList.toggle('hidden', u.role !== 'family');
+      document.getElementById('loginError').classList.add('hidden');
+    });
+  });
+
+  select.addEventListener('change', () => {
+    const u = getUserById(select.value);
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('familyCodeWrapper').classList.toggle('hidden', u.role !== 'family');
+  });
+}
+
+function loginAs(userId) {
+  state.currentUserId = userId;
+  const user = getCurrentUser();
+  state.activeTab = 'dashboard';
+  if (user.role === 'family') {
+    state.selectedPatientId = user.linkedPatientId || 'CF-1001';
+  }
+  addLog(`Signed in as ${user.name} (${ROLES[user.role].label})`);
+  saveState();
+  renderApp();
+  showToast(`Welcome, ${user.name}`, 'info');
+}
+
+function getTabsForRole(role) {
+  if (role === 'family') {
+    return [
+      { id: 'dashboard', label: 'Patient Status & Updates', icon: 'heart' }
+    ];
+  }
+  const common = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'grid' },
+    { id: 'patients', label: 'Patients & Workflow', icon: 'users' },
+    { id: 'beds', label: 'Bed & Ward Map', icon: 'bed' }
+  ];
+  if (role === 'doctor' || role === 'assistant_doctor') {
+    common.push({ id: 'ai_notes', label: 'AI Clinical Assistant', icon: 'sparkles' });
+  }
+  if (role === 'nurse' || role === 'head_nurse') {
+    common.push({ id: 'nursing', label: 'Nursing & Handover', icon: 'clipboard' });
+  }
+  common.push({ id: 'comms', label: 'Staff Comms', icon: 'chat' });
+  if (role === 'admin' || role === 'head_nurse') {
+    common.push({ id: 'logs', label: 'Activity & Audit Logs', icon: 'shield' });
+  }
+  return common;
+}
+
+function getIconSvg(name) {
+  const icons = {
+    grid: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>',
+    users: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
+    bed: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 7v11m0-4h18m0 4v-8a2 2 0 00-2-2H5a2 2 0 00-2 2m4-4h4v4H7V7z"/>',
+    sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>',
+    clipboard: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
+    chat: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>',
+    shield: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+    heart: '<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>'
+  };
+  return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${icons[name] || icons.grid}</svg>`;
+}
+
+function renderApp() {
+  const user = getCurrentUser();
+  const loginScreen = document.getElementById('loginScreen');
+  const appShell = document.getElementById('appShell');
+
+  if (!user) {
+    loginScreen.classList.remove('hidden');
+    appShell.classList.add('hidden');
+    return;
+  }
+
+  loginScreen.classList.add('hidden');
+  appShell.classList.remove('hidden');
+
+  // Header updates
+  document.getElementById('headerRoleBadge').textContent = ROLES[user.role].label;
+  document.getElementById('headerUserSubtitle').textContent = `${user.name} • ${user.department}`;
+  document.getElementById('triggerCodeBtn').classList.toggle('hidden', user.role === 'family');
+
+
+
+  // Emergency Banner
+  const banner = document.getElementById('emergencyBanner');
+  if (state.emergencyBanner && user.role !== 'family') {
+    banner.classList.remove('hidden');
+    document.getElementById('emergencyBannerText').textContent = state.emergencyBanner;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  // Notifications
+  const unreadCount = user.role === 'family' ? 0 : state.notifications.filter(n => !n.read).length;
+  const badge = document.getElementById('notifBadge');
+  badge.textContent = unreadCount;
+  badge.classList.toggle('hidden', unreadCount === 0);
+  renderNotifications(user);
+
+  // Sidebar Bed Capacity
+  const occupied = state.beds.filter(b => b.status === 'Occupied').length;
+  const totalBeds = state.beds.length;
+  document.getElementById('sidebarBedRatio').textContent = `${occupied} / ${totalBeds}`;
+  document.getElementById('sidebarBedBar').style.width = `${Math.round((occupied / totalBeds) * 100)}%`;
+
+  // Navigation
+  const tabs = getTabsForRole(user.role);
+  if (!tabs.some(t => t.id === state.activeTab)) state.activeTab = tabs[0].id;
+  const navHtml = tabs.map(t => {
+    const active = t.id === state.activeTab;
+    return `<button type="button" data-nav-tab="${t.id}" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'text-slate-600 hover:bg-slate-100'}">
+      ${getIconSvg(t.icon)}
+      <span>${escapeHtml(t.label)}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('sidebarNav').innerHTML = navHtml;
+  document.getElementById('mobileNav').innerHTML = navHtml;
+
+  document.querySelectorAll('[data-nav-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.getAttribute('data-nav-tab');
+      document.getElementById('mobileDrawer').classList.add('hidden');
+      saveState();
+      renderMainContent();
+      renderApp();
+    });
+  });
+
+  renderMainContent();
+}
+
+function renderNotifications(user) {
+  const list = document.getElementById('notifList');
+  if (user.role === 'family') {
+    list.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">Family portal shows approved updates on your dashboard.</div>`;
+    return;
+  }
+  if (!state.notifications.length) {
+    list.innerHTML = `<div class="p-4 text-xs text-slate-500 text-center">No alerts yet.</div>`;
+    return;
+  }
+  list.innerHTML = state.notifications.slice(0, 12).map(n => {
+    const dot = n.type === 'critical' ? 'bg-rose-500' : n.type === 'warning' ? 'bg-amber-500' : 'bg-teal-500';
+    return `<div class="p-3.5 ${n.read ? 'bg-white' : 'bg-teal-50/40'} flex items-start gap-2.5">
+      <span class="w-2 h-2 rounded-full ${dot} mt-1.5 shrink-0"></span>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs font-medium text-slate-800">${escapeHtml(n.text)}</p>
+        <span class="text-[11px] text-slate-400">${escapeHtml(n.time)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// MAIN CONTENT ROUTER
+// ============================================================
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) {} });
+  chartInstances = {};
+}
+
+function renderMainContent() {
+  destroyCharts();
+  const user = getCurrentUser();
+  const main = document.getElementById('mainContent');
+
+  if (user.role === 'family') {
+    main.innerHTML = renderFamilyPortal(user);
+    bindFamilyPortalEvents();
+    return;
+  }
+
+  switch (state.activeTab) {
+    case 'dashboard':
+      if (user.role === 'admin') { main.innerHTML = renderAdminDashboard(); bindAdminDashboard(); }
+      else if (user.role === 'head_nurse') { main.innerHTML = renderHeadNurseDashboard(); bindNursingEvents(); }
+      else if (user.role === 'nurse') { main.innerHTML = renderNurseDashboard(user); bindNursingEvents(); }
+      else { main.innerHTML = renderDoctorDashboard(user); bindDoctorDashboard(); }
+      break;
+    case 'patients':
+      main.innerHTML = renderPatientsView(user);
+      bindPatientsViewEvents(user);
+      break;
+    case 'beds':
+      main.innerHTML = renderBedsView(user);
+      bindBedsViewEvents(user);
+      break;
+    case 'ai_notes':
+      main.innerHTML = renderAINotesView(user);
+      bindAINotesEvents(user);
+      break;
+    case 'nursing':
+      main.innerHTML = renderNursingView(user);
+      bindNursingEvents();
+      break;
+    case 'comms':
+      main.innerHTML = renderCommsView(user);
+      bindCommsEvents(user);
+      break;
+    case 'logs':
+      main.innerHTML = renderLogsView();
+      bindLogsEvents();
+      break;
+  }
+}
+
+function severityBadge(sev) {
+  const map = {
+    Critical: 'bg-rose-100 text-rose-800 border-rose-200',
+    Moderate: 'bg-amber-100 text-amber-800 border-amber-200',
+    Stable: 'bg-emerald-100 text-emerald-800 border-emerald-200'
+  };
+  return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[sev] || 'bg-slate-100 text-slate-700'}">${escapeHtml(sev)}</span>`;
+}
+
+// ============================================================
+// 1. ADMIN DASHBOARD
+// ============================================================
+
+function renderAdminDashboard() {
+  const activePatients = state.patients.filter(p => p.status !== 'Discharged');
+  const criticalCount = activePatients.filter(p => p.severity === 'Critical').length;
+  const availBeds = state.beds.filter(b => b.status === 'Available').length;
+  const pendingTasks = state.nursingTasks.filter(t => !t.completed).length;
+  const staffOnDuty = USERS.filter(u => u.role !== 'family').length;
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Hospital Command Center</h2>
+        <p class="text-sm text-slate-500">Real-time capacity, predictive bottlenecks, and cross-department coordination.</p>
+      </div>
+      <button type="button" id="openAdmitModalBtn" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition">
+        + Admit New Patient
+      </button>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 mb-1">Active Patients</div>
+        <div class="text-2xl font-bold text-slate-900">${activePatients.length}</div>
+        <div class="text-[11px] text-teal-600 font-medium mt-1">${state.patients.filter(p => p.status === 'Discharged').length} discharged today</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 mb-1">Available Beds</div>
+        <div class="text-2xl font-bold text-slate-900">${availBeds} <span class="text-sm font-normal text-slate-400">/ ${state.beds.length}</span></div>
+        <div class="text-[11px] text-slate-500 mt-1">${state.beds.filter(b => b.status === 'Cleaning').length} cleaning</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 mb-1">Critical Cases</div>
+        <div class="text-2xl font-bold text-rose-600">${criticalCount}</div>
+        <div class="text-[11px] text-rose-600 font-medium mt-1">ICU &amp; ER priority</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="text-xs font-medium text-slate-500 mb-1">Pending Tasks</div>
+        <div class="text-2xl font-bold text-amber-600">${pendingTasks}</div>
+        <div class="text-[11px] text-slate-500 mt-1">Nursing &amp; diagnostics</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+        <div class="text-xs font-medium text-slate-500 mb-1">Staff On Duty</div>
+        <div class="text-2xl font-bold text-indigo-600">${staffOnDuty}</div>
+        <div class="text-[11px] text-emerald-600 font-medium mt-1">All shifts covered</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-900">Ward Bed Utilization</h3>
+          <span class="text-xs text-slate-400">Live status</span>
+        </div>
+        <div class="relative h-64"><canvas id="wardChart"></canvas></div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-900">AI Patient Inflow &amp; Congestion Forecast</h3>
+          <span class="text-xs text-teal-600 font-semibold">Predictive Model</span>
+        </div>
+        <div class="relative h-64"><canvas id="inflowChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- AI Bottleneck Radar + Staff Availability -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-sm text-slate-900">AI Bottleneck &amp; Delay Radar</h3>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Proactive Alerts</span>
+        </div>
+        <div class="space-y-3">
+          ${state.bottleneckAlerts.map(b => `
+            <div class="p-3.5 rounded-xl border ${b.resolved ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-amber-50/50 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(b.department)}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${b.severity === 'High' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.severity)} Risk</span>
+                </div>
+                <p class="text-xs text-slate-700">${escapeHtml(b.prediction)}</p>
+                <p class="text-[11px] text-teal-700 font-medium mt-1">Mitigation: ${escapeHtml(b.action)}</p>
+              </div>
+              <button type="button" data-resolve-bn="${b.id}" ${b.resolved ? 'disabled' : ''} class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold ${b.resolved ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                ${b.resolved ? 'Resolved ✓' : 'Dispatch Fix'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-900 mb-4">Staff Availability &amp; Active Load</h3>
+        <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+          ${USERS.filter(u => u.role !== 'family').map(u => {
+            const load = state.patients.filter(p => (p.assignedDoctorId === u.id || p.assignedNurseId === u.id) && p.status !== 'Discharged').length;
+            return `<div class="py-2.5 flex items-center justify-between text-xs">
+              <div>
+                <div class="font-semibold text-slate-800">${escapeHtml(u.name)}</div>
+                <div class="text-slate-500">${escapeHtml(ROLES[u.role].short)} • ${escapeHtml(u.department)}</div>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">${escapeHtml(u.status)}</span>
+                <div class="text-[11px] text-slate-400 mt-0.5">${load} active patients</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindAdminDashboard() {
+  const admitBtn = document.getElementById('openAdmitModalBtn');
+  if (admitBtn) admitBtn.addEventListener('click', openAdmitPatientModal);
+
+  document.querySelectorAll('[data-resolve-bn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bn = state.bottleneckAlerts.find(x => x.id === btn.getAttribute('data-resolve-bn'));
+      if (bn && !bn.resolved) {
+        bn.resolved = true;
+        addLog(`Dispatched bottleneck mitigation for ${bn.department}: ${bn.action}`);
+        addNotification(`Mitigation dispatched for ${bn.department}`, 'info');
+        saveState();
+        renderMainContent();
+        showToast(`Mitigation dispatched for ${bn.department}`, 'success');
+      }
+    });
+  });
+
+  // Render Ward Chart
+  const wardCtx = document.getElementById('wardChart');
+  if (wardCtx && window.Chart) {
+    const occupiedPerWard = WARDS.map(w => state.beds.filter(b => b.ward === w && b.status === 'Occupied').length);
+    const availPerWard = WARDS.map(w => state.beds.filter(b => b.ward === w && b.status === 'Available').length);
+    chartInstances.ward = new Chart(wardCtx, {
+      type: 'bar',
+      data: {
+        labels: WARDS,
+        datasets: [
+          { label: 'Occupied', data: occupiedPerWard, backgroundColor: '#0d9488', borderRadius: 6 },
+          { label: 'Available', data: availPerWard, backgroundColor: '#cbd5e1', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  }
+
+  // Render Inflow Chart
+  const inflowCtx = document.getElementById('inflowChart');
+  if (inflowCtx && window.Chart) {
+    chartInstances.inflow = new Chart(inflowCtx, {
+      type: 'line',
+      data: {
+        labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00 (Pred)', '20:00 (Pred)'],
+        datasets: [
+          { label: 'Actual Admissions', data: [3, 5, 4, 6, 5, null, null], borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.1)', tension: 0.35, fill: true },
+          { label: 'AI Forecast', data: [null, null, null, null, 5, 8, 7], borderColor: '#f59e0b', borderDash: [5, 5], tension: 0.35 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+  }
+}
+
+// ============================================================
+// 2. DOCTOR & ASSISTANT DOCTOR DASHBOARD
+// ============================================================
+
+function renderDoctorDashboard(user) {
+  const myPatients = state.patients.filter(p => p.status !== 'Discharged' && (user.role === 'assistant_doctor' || p.assignedDoctorId === user.id));
+  const pendingAI = state.patients.filter(p => p.clinicalNotes.some(n => !n.approved)).length;
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">${user.role === 'doctor' ? 'Attending Physician' : 'Assistant Doctor'} Workspace</h2>
+        <p class="text-sm text-slate-500">Review assigned patients, run AI clinical note analysis, and manage treatment plans.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="openAdmitModalBtnDoc" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">+ Admit Patient</button>
+        <button type="button" id="goToAINotesBtn" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">Open AI Clinical Assistant</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Assigned Active Patients</div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">${myPatients.length}</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Critical Priority</div>
+        <div class="text-2xl font-bold text-rose-600 mt-1">${myPatients.filter(p => p.severity === 'Critical').length}</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">AI Summaries Awaiting Approval</div>
+        <div class="text-2xl font-bold text-amber-600 mt-1">${pendingAI}</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-900">Patient Queue</h3>
+        <span class="text-xs text-slate-400">Click a patient to open AI Clinical Assistant or Chart</span>
+      </div>
+      <div class="divide-y divide-slate-100">
+        ${myPatients.map(p => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(p.name)}</span>
+                <span class="text-xs text-slate-400">${escapeHtml(p.id)}</span>
+                ${severityBadge(p.severity)}
+                <span class="text-xs font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded">${escapeHtml(p.bedId || 'Unassigned')}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.chiefComplaint)}</p>
+              <div class="text-[11px] text-slate-400 mt-1">Vitals: BP ${escapeHtml(p.vitals.bp)} • HR ${p.vitals.hr} • SpO2 ${p.vitals.spo2}% • Temp ${p.vitals.temp}°C</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-open-ai="${p.id}" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold">AI Clinical Note</button>
+              <button type="button" data-view-patient="${p.id}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold">Chart &amp; Actions</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function bindDoctorDashboard() {
+  const admit = document.getElementById('openAdmitModalBtnDoc');
+  if (admit) admit.addEventListener('click', openAdmitPatientModal);
+  const goAi = document.getElementById('goToAINotesBtn');
+  if (goAi) goAi.addEventListener('click', () => { state.activeTab = 'ai_notes'; saveState(); renderApp(); });
+  document.querySelectorAll('[data-open-ai]').forEach(b => b.addEventListener('click', () => {
+    state.selectedPatientId = b.getAttribute('data-open-ai');
+    state.activeTab = 'ai_notes';
+    saveState();
+    renderApp();
+  }));
+  document.querySelectorAll('[data-view-patient]').forEach(b => b.addEventListener('click', () => {
+    openPatientDetailModal(b.getAttribute('data-view-patient'));
+  }));
+}
+
+// ============================================================
+// 3. HEAD NURSE & STAFF NURSE DASHBOARDS + NURSING VIEW
+// ============================================================
+
+function renderHeadNurseDashboard() {
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Head Nurse Command</h2>
+        <p class="text-sm text-slate-500">Coordinate nursing assignments, monitor critical vitals, and manage shift handovers.</p>
+      </div>
+      <button type="button" id="openNewTaskModalBtn" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm">+ Assign Nursing Task</button>
+    </div>
+    ${renderNursingCore(true)}
+  `;
+}
+
+function renderNurseDashboard(user) {
+  return `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">Nurse Station — ${escapeHtml(user.name)}</h2>
+      <p class="text-sm text-slate-500">Update patient vitals, administer scheduled medications, and complete assigned tasks.</p>
+    </div>
+    ${renderNursingCore(false)}
+  `;
+}
+
+function renderNursingView(user) {
+  return `
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Nursing Management &amp; Shift Handover</h2>
+        <p class="text-sm text-slate-500">Tasks, medication administration, vitals monitoring, and shift notes.</p>
+      </div>
+      ${user.role === 'head_nurse' || user.role === 'admin' ? `<button type="button" id="openNewTaskModalBtn" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-semibold">+ Assign Task</button>` : ''}
+    </div>
+    ${renderNursingCore(user.role === 'head_nurse')}
+  `;
+}
+
+function renderNursingCore(isHead) {
+  const activePatients = state.patients.filter(p => p.status !== 'Discharged');
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <!-- Tasks -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-sm text-slate-900">Nursing Task Queue</h3>
+          <span class="text-xs text-slate-400">${state.nursingTasks.filter(t => !t.completed).length} pending</span>
+        </div>
+        <div class="space-y-2.5 max-h-80 overflow-y-auto">
+          ${state.nursingTasks.map(t => {
+            const p = state.patients.find(x => x.id === t.patientId) || { name: t.patientId };
+            const nurse = getUserById(t.assignedTo);
+            return `<div class="p-3 rounded-xl border ${t.completed ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-white border-slate-200'} flex items-center justify-between gap-3">
+              <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+                <input type="checkbox" data-toggle-task="${t.id}" ${t.completed ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+                <div>
+                  <div class="text-xs font-semibold ${t.completed ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(p.name)} • ${escapeHtml(nurse.name)} • Due: ${escapeHtml(t.due)}</div>
+                </div>
+              </label>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${t.priority === 'Critical' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(t.priority)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Medication Schedule -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-900 mb-4">Medication Administration Schedule</h3>
+        <div class="space-y-2.5 max-h-80 overflow-y-auto">
+          ${activePatients.flatMap(p => p.medications.map(m => ({ ...m, patientName: p.name, patientId: p.id, bedId: p.bedId }))).map(m => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-slate-900">${escapeHtml(m.name)} <span class="text-slate-400 font-normal">(${escapeHtml(m.schedule)})</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(m.patientName)} • Bed ${escapeHtml(m.bedId || 'N/A')}</div>
+              </div>
+              ${m.status === 'Pending'
+                ? `<button type="button" data-give-med="${m.patientId}:${m.id}" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Mark Given</button>`
+                : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${escapeHtml(m.status)}</span>`
+              }
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Vitals Quick Update + Shift Handover -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-900 mb-4">Active Patient Vitals Monitor</h3>
+        <div class="divide-y divide-slate-100">
+          ${activePatients.map(p => `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(p.name)}</span>
+                  ${severityBadge(p.severity)}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">BP ${escapeHtml(p.vitals.bp)} • HR ${p.vitals.hr} • SpO2 ${p.vitals.spo2}% • Temp ${p.vitals.temp}°C</div>
+              </div>
+              <button type="button" data-update-vitals="${p.id}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">Update Vitals</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-900 mb-3">Shift Handover Notes</h3>
+        <form id="handoverForm" class="flex gap-2 mb-4">
+          <input id="handoverInput" type="text" placeholder="Add shift handover note (ward, patient status, pending labs)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Post</button>
+        </form>
+        <div class="space-y-2.5 max-h-56 overflow-y-auto">
+          ${state.handoverNotes.map(h => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                <span class="font-semibold text-slate-700">${escapeHtml(h.author)} (${escapeHtml(h.shift)})</span>
+                <span>${escapeHtml(h.time)}</span>
+              </div>
+              <p class="text-slate-700">${escapeHtml(h.note)}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindNursingEvents() {
+  const newTaskBtn = document.getElementById('openNewTaskModalBtn');
+  if (newTaskBtn) newTaskBtn.addEventListener('click', openNewTaskModal);
+
+  document.querySelectorAll('[data-toggle-task]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const task = state.nursingTasks.find(t => t.id === cb.getAttribute('data-toggle-task'));
+      if (task) {
+        task.completed = cb.checked;
+        addLog(`${cb.checked ? 'Completed' : 'Reopened'} nursing task: ${task.title}`);
+        saveState();
+        renderMainContent();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-give-med]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [pid, mid] = btn.getAttribute('data-give-med').split(':');
+      const p = state.patients.find(x => x.id === pid);
+      const med = p && p.medications.find(m => m.id === mid);
+      if (med) {
+        med.status = 'Given';
+        med.givenBy = getCurrentUser().name;
+        addLog(`Administered ${med.name} to ${p.name} (${p.id})`);
+        saveState();
+        renderMainContent();
+        showToast(`${med.name} marked as given`, 'success');
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-update-vitals]').forEach(btn => {
+    btn.addEventListener('click', () => openVitalsModal(btn.getAttribute('data-update-vitals')));
+  });
+
+  const hoForm = document.getElementById('handoverForm');
+  if (hoForm) {
+    hoForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('handoverInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.handoverNotes.unshift({
+        id: 'ho_' + Date.now(),
+        author: getCurrentUser().name,
+        shift: 'Active Shift',
+        time: getNowStr(),
+        note: text
+      });
+      addLog(`Posted shift handover note`);
+      saveState();
+      renderMainContent();
+      showToast('Handover note posted', 'success');
+    });
+  }
+}
+
+// ============================================================
+// 4. PATIENTS & WORKFLOW VIEW (SEARCH, FILTER, ADMIT, DISCHARGE)
+// ============================================================
+
+function renderPatientsView(user) {
+  const filtered = state.patients.filter(p => {
+    const q = state.searchQuery.toLowerCase();
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.department.toLowerCase().includes(q);
+    const matchSev = state.severityFilter === 'ALL' || p.severity === state.severityFilter;
+    const matchStatus = state.statusFilter === 'ALL' || (state.statusFilter === 'ACTIVE' ? p.status !== 'Discharged' : p.status === 'Discharged');
+    return matchQ && matchSev && matchStatus;
+  });
+
+  return `
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Patients &amp; End-to-End Workflow</h2>
+        <p class="text-sm text-slate-500">Registration, AI triage, bed allocation, clinical charts, and discharge.</p>
+      </div>
+      <button type="button" id="openAdmitBtnPatients" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm">+ Register &amp; Admit Patient</button>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+      <input id="patientSearchInput" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search by patient name, ID (CF-1001), or department..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <select id="severityFilterSelect" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+        <option value="ALL" ${state.severityFilter === 'ALL' ? 'selected' : ''}>All Severities</option>
+        <option value="Critical" ${state.severityFilter === 'Critical' ? 'selected' : ''}>Critical</option>
+        <option value="Moderate" ${state.severityFilter === 'Moderate' ? 'selected' : ''}>Moderate</option>
+        <option value="Stable" ${state.severityFilter === 'Stable' ? 'selected' : ''}>Stable</option>
+      </select>
+      <select id="statusFilterSelect" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+        <option value="ALL" ${state.statusFilter === 'ALL' ? 'selected' : ''}>All Statuses</option>
+        <option value="ACTIVE" ${state.statusFilter === 'ACTIVE' ? 'selected' : ''}>Active Only</option>
+        <option value="DISCHARGED" ${state.statusFilter === 'DISCHARGED' ? 'selected' : ''}>Discharged</option>
+      </select>
+    </div>
+
+    <!-- Patient Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[720px]">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <th class="py-3 px-4">Patient</th>
+            <th class="py-3 px-4">Triage</th>
+            <th class="py-3 px-4">Department &amp; Doctor</th>
+            <th class="py-3 px-4">Bed</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs">
+          ${filtered.map(p => {
+            const doc = getUserById(p.assignedDoctorId);
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900">${escapeHtml(p.name)}</div>
+                <div class="text-slate-400">${escapeHtml(p.id)} • ${p.age}y ${escapeHtml(p.gender)}</div>
+              </td>
+              <td class="py-3 px-4">${severityBadge(p.severity)}</td>
+              <td class="py-3 px-4">
+                <div class="font-medium text-slate-800">${escapeHtml(p.department)}</div>
+                <div class="text-slate-400">${escapeHtml(doc.name)}</div>
+              </td>
+              <td class="py-3 px-4 font-semibold text-teal-700">${escapeHtml(p.bedId || '—')}</td>
+              <td class="py-3 px-4">${escapeHtml(p.status)}</td>
+              <td class="py-3 px-4 text-right space-x-1.5">
+                <button type="button" data-open-chart="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Chart</button>
+                ${(user.role === 'doctor' || user.role === 'admin') && p.status !== 'Discharged' ? `<button type="button" data-discharge-pt="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Discharge</button>` : ''}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      ${!filtered.length ? `<div class="p-8 text-center text-xs text-slate-500">No patients match your current search/filters.</div>` : ''}
+    </div>
+  `;
+}
+
+function bindPatientsViewEvents(user) {
+  document.getElementById('openAdmitBtnPatients').addEventListener('click', openAdmitPatientModal);
+  const search = document.getElementById('patientSearchInput');
+  search.addEventListener('input', () => {
+    state.searchQuery = search.value;
+    saveState();
+    renderMainContent();
+    const el = document.getElementById('patientSearchInput');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
+  document.getElementById('severityFilterSelect').addEventListener('change', e => {
+    state.severityFilter = e.target.value;
+    saveState();
+    renderMainContent();
+  });
+  document.getElementById('statusFilterSelect').addEventListener('change', e => {
+    state.statusFilter = e.target.value;
+    saveState();
+    renderMainContent();
+  });
+  document.querySelectorAll('[data-open-chart]').forEach(b => b.addEventListener('click', () => openPatientDetailModal(b.getAttribute('data-open-chart'))));
+  document.querySelectorAll('[data-discharge-pt]').forEach(b => b.addEventListener('click', () => dischargePatient(b.getAttribute('data-discharge-pt'))));
+}
+
+function dischargePatient(patientId) {
+  const p = state.patients.find(x => x.id === patientId);
+  if (!p || p.status === 'Discharged') return;
+  const freedBed = p.bedId;
+  p.status = 'Discharged';
+  p.bedId = null;
+  if (freedBed) {
+    const bed = state.beds.find(b => b.id === freedBed);
+    if (bed) { bed.status = 'Cleaning'; bed.patientId = null; }
+  }
+  p.familyUpdates.unshift({
+    time: getNowStr(),
+    author: getCurrentUser().name,
+    text: `Patient has been cleared for discharge. Discharge summary and follow-up medications have been finalized.`
+  });
+  addLog(`Discharged ${p.name} (${p.id}); bed ${freedBed || 'N/A'} set to Cleaning`);
+  addNotification(`Patient ${p.name} discharged. Bed ${freedBed || ''} queued for cleaning.`, 'info');
+  saveState();
+  renderApp();
+  showToast(`${p.name} discharged & bed freed`, 'success');
+  const latestNote = p.clinicalNotes.find(n => n.approved) || p.clinicalNotes[0];
+  openModal(`
+    <div class="p-6 text-xs space-y-3">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Official Discharge Summary</h3>
+          <p class="text-slate-500">${escapeHtml(p.name)} (${escapeHtml(p.id)}) • ${escapeHtml(p.department)}</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div><span class="text-slate-400 block">Admitted</span><strong>${escapeHtml(p.admittedAt)}</strong></div>
+        <div><span class="text-slate-400 block">Discharged</span><strong>${escapeHtml(getNowStr())}</strong></div>
+      </div>
+      <div><strong>Final Diagnosis:</strong> ${escapeHtml(latestNote ? latestNote.aiSummary.diagnosis : p.chiefComplaint)}</div>
+      <div><strong>Discharge Medications:</strong> ${escapeHtml(p.medications.map(m => m.name).join(', ') || 'None prescribed')}</div>
+      <div><strong>Follow-up &amp; Care Plan:</strong> ${escapeHtml(latestNote ? latestNote.aiSummary.treatmentPlan : 'Follow up in outpatient clinic in 7 days.')}</div>
+      <div class="pt-2 flex justify-end">
+        <button type="button" id="doneDischargeBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">Done</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('doneDischargeBtn').addEventListener('click', closeModal);
+}
+
+// ============================================================
+// 5. BED & WARD MAP VIEW
+// ============================================================
+
+function renderBedsView(user) {
+  return `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">Real-Time Bed &amp; Ward Allocation</h2>
+      <p class="text-sm text-slate-500">Live bed status across all hospital wards. Click a cleaning bed to mark it Available.</p>
+    </div>
+    <div class="space-y-6">
+      ${WARDS.map(ward => {
+        const wardBeds = state.beds.filter(b => b.ward === ward);
+        return `<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-sm text-slate-900">${escapeHtml(ward)}</h3>
+            <span class="text-xs text-slate-500">${wardBeds.filter(b => b.status === 'Available').length} / ${wardBeds.length} available</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${wardBeds.map(b => {
+              const pt = b.patientId ? state.patients.find(p => p.id === b.patientId) : null;
+              const style = b.status === 'Occupied'
+                ? 'bg-rose-50/60 border-rose-200'
+                : b.status === 'Cleaning'
+                  ? 'bg-amber-50 border-amber-200'
+                  : 'bg-emerald-50/60 border-emerald-200';
+              return `<div class="p-3.5 rounded-xl border ${style}">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-xs text-slate-900">${escapeHtml(b.id)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200">${escapeHtml(b.status)}</span>
+                </div>
+                ${pt ? `<div class="text-xs font-semibold text-slate-800">${escapeHtml(pt.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(pt.severity)} • ${escapeHtml(pt.id)}</div>` : `<div class="text-xs text-slate-500">${b.status === 'Cleaning' ? 'Sanitization in progress' : 'Ready for admission'}</div>`}
+                ${b.status === 'Cleaning' ? `<button type="button" data-clean-bed="${b.id}" class="mt-2 w-full py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Mark Available</button>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function bindBedsViewEvents() {
+  document.querySelectorAll('[data-clean-bed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bed = state.beds.find(b => b.id === btn.getAttribute('data-clean-bed'));
+      if (bed) {
+        bed.status = 'Available';
+        addLog(`Marked bed ${bed.id} as Available after sanitization`);
+        saveState();
+        renderApp();
+        showToast(`Bed ${bed.id} is now Available`, 'success');
+      }
+    });
+  });
+}
+
+// ============================================================
+// 6. AI CLINICAL ASSISTANT (NLP EXTRACTION + DOCTOR APPROVAL)
+// ============================================================
+
+let pendingAIDraft = null;
+
+function renderAINotesView(user) {
+  const activePatients = state.patients.filter(p => p.status !== 'Discharged');
+  const selected = state.patients.find(p => p.id === state.selectedPatientId) || activePatients[0];
+  if (selected) state.selectedPatientId = selected.id;
+
+  return `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">AI Clinical Assistant &amp; Note Analyzer</h2>
+      <p class="text-sm text-slate-500">Enter predefined findings and free-text notes. CareFlow AI extracts structured summaries for mandatory doctor review &amp; approval.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Input Panel -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Patient</label>
+          <select id="aiPatientSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+            ${activePatients.map(p => `<option value="${p.id}" ${selected && p.id === selected.id ? 'selected' : ''}>${escapeHtml(p.id)} — ${escapeHtml(p.name)} (${escapeHtml(p.severity)})</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-700 mb-2">Predefined Clinical Findings</label>
+          <div class="flex flex-wrap gap-1.5" id="aiSymptomChips">
+            ${PREDEFINED_SYMPTOMS.map(sym => {
+              const checked = selected && selected.symptoms.includes(sym);
+              return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${checked ? 'bg-teal-50 border-teal-300 text-teal-800 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                <input type="checkbox" value="${escapeHtml(sym)}" ${checked ? 'checked' : ''} class="ai-sym-cb rounded text-teal-600" />
+                <span>${escapeHtml(sym)}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Doctor Examination &amp; Clinical Notes</label>
+          <textarea id="aiRawNotesInput" rows="5" placeholder="e.g., Patient reports chest discomfort since 2 hours, mild shortness of breath, ECG shows ST depression, Troponin ordered..." class="w-full rounded-xl border border-slate-300 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">${selected ? escapeHtml(selected.chiefComplaint) : ''}</textarea>
+        </div>
+
+        <button type="button" id="runAINlpBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+          Analyze Notes with CareFlow AI
+        </button>
+      </div>
+
+      <!-- Right Structured AI Output & Approval Panel -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-sm text-slate-900">AI-Extracted Structured Summary</h3>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Doctor Review Gate</span>
+        </div>
+
+        ${pendingAIDraft ? `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Extracted Symptoms</label>
+              <input id="aiEditSymptoms" type="text" value="${escapeHtml(pendingAIDraft.symptoms.join(', '))}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Clinical Observations</label>
+              <input id="aiEditObservations" type="text" value="${escapeHtml(pendingAIDraft.observations || '')}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Possible Causes</label>
+              <input id="aiEditCauses" type="text" value="${escapeHtml(pendingAIDraft.possibleCauses.join(', '))}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Suggested Diagnosis</label>
+              <input id="aiEditDiagnosis" type="text" value="${escapeHtml(pendingAIDraft.diagnosis)}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Recommended Medications (comma-separated)</label>
+              <input id="aiEditMeds" type="text" value="${escapeHtml(pendingAIDraft.medications.join(', '))}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Treatment &amp; Monitoring Plan</label>
+              <textarea id="aiEditPlan" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-1.5">${escapeHtml(pendingAIDraft.treatmentPlan)}</textarea>
+            </div>
+            <div>
+              <label class="block font-semibold text-rose-700 mb-1">Important Warnings</label>
+              <input id="aiEditWarnings" type="text" value="${escapeHtml(pendingAIDraft.warnings || '')}" class="w-full rounded-lg border border-rose-200 bg-rose-50/40 px-3 py-1.5 text-rose-900" />
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="aiShareFamilyCb" type="checkbox" checked class="rounded text-teal-600" />
+              <span class="text-xs text-slate-700">Publish sanitized progress update to Family Portal</span>
+            </label>
+            <div class="pt-2 flex gap-2">
+              <button type="button" id="approveAISaveBtn" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition">
+                ${user.role === 'doctor' ? 'Approve & Save to Patient EHR' : 'Submit Draft for Attending Approval'}
+              </button>
+              <button type="button" id="discardAIDraftBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold">Discard</button>
+            </div>
+          </div>
+        ` : `
+          <div class="py-12 text-center text-xs text-slate-500">
+            Select symptoms or enter clinical notes on the left, then click <strong>Analyze Notes with CareFlow AI</strong> to generate a structured summary for review.
+          </div>
+        `}
+
+        ${selected && selected.clinicalNotes.length ? `
+          <div class="mt-6 pt-5 border-t border-slate-200">
+            <h4 class="text-xs font-bold text-slate-800 mb-2">Saved Clinical Summaries (${selected.clinicalNotes.length})</h4>
+            <div class="space-y-2 max-h-52 overflow-y-auto">
+              ${selected.clinicalNotes.map(n => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-semibold text-slate-900">${escapeHtml(n.aiSummary.diagnosis)}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${n.approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${n.approved ? 'Approved' : 'Pending Approval'}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600">${escapeHtml(n.aiSummary.treatmentPlan)}</p>
+                  ${!n.approved && user.role === 'doctor' ? `<button type="button" data-approve-existing="${selected.id}:${n.id}" class="mt-2 px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-semibold">Approve Now</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function bindAINotesEvents(user) {
+  document.getElementById('aiPatientSelect').addEventListener('change', e => {
+    state.selectedPatientId = e.target.value;
+    pendingAIDraft = null;
+    saveState();
+    renderMainContent();
+  });
+
+  document.getElementById('runAINlpBtn').addEventListener('click', () => {
+    const p = state.patients.find(x => x.id === state.selectedPatientId);
+    if (!p) return;
+    const syms = Array.from(document.querySelectorAll('.ai-sym-cb:checked')).map(c => c.value);
+    const raw = document.getElementById('aiRawNotesInput').value.trim();
+    if (!syms.length && !raw) {
+      showToast('Please select at least one symptom or enter clinical notes.', 'warning');
+      return;
+    }
+    pendingAIDraft = analyzeClinicalNotesNLP(syms, raw, p);
+    pendingAIDraft.rawText = raw;
+    renderMainContent();
+    showToast('AI Clinical Summary generated — please review before saving.', 'info');
+  });
+
+  const approveBtn = document.getElementById('approveAISaveBtn');
+  if (approveBtn) {
+    approveBtn.addEventListener('click', () => {
+      const p = state.patients.find(x => x.id === state.selectedPatientId);
+      if (!p || !pendingAIDraft) return;
+      const isApproved = user.role === 'doctor';
+      const summary = {
+        symptoms: document.getElementById('aiEditSymptoms').value.split(',').map(s => s.trim()).filter(Boolean),
+        possibleCauses: document.getElementById('aiEditCauses').value.split(',').map(s => s.trim()).filter(Boolean),
+        diagnosis: document.getElementById('aiEditDiagnosis').value.trim(),
+        medications: document.getElementById('aiEditMeds').value.split(',').map(s => s.trim()).filter(Boolean),
+        observations: document.getElementById('aiEditObservations').value.trim(),
+        treatmentPlan: document.getElementById('aiEditPlan').value.trim(),
+        warnings: document.getElementById('aiEditWarnings').value.trim(),
+        riskLevel: pendingAIDraft.riskLevel
+      };
+      p.clinicalNotes.unshift({
+        id: 'note_' + Date.now(),
+        author: user.name,
+        role: ROLES[user.role].short,
+        timestamp: getNowStr(),
+        rawText: pendingAIDraft.rawText,
+        aiSummary: summary,
+        approved: isApproved,
+        approvedBy: isApproved ? user.name : null
+      });
+      if (isApproved) {
+        summary.medications.forEach(m => {
+          if (!p.medications.some(ex => ex.name.toLowerCase() === m.toLowerCase())) {
+            p.medications.push({ id: 'med_' + Date.now() + Math.random(), name: m, schedule: 'As Directed', status: 'Pending', givenBy: null });
+          }
+        });
+        if (document.getElementById('aiShareFamilyCb').checked) {
+          p.familyUpdates.unshift({
+            time: getNowStr(),
+            author: user.name,
+            text: `Clinical assessment updated by ${user.name}. Treatment plan is underway in ${p.department} (${p.bedId || 'Ward'}).`
+          });
+        }
+      }
+      addLog(`${isApproved ? 'Approved' : 'Drafted'} AI Clinical Summary for ${p.name} (${p.id})`);
+      addNotification(`${isApproved ? 'Approved' : 'New draft'} clinical summary for ${p.name}`, 'info');
+      pendingAIDraft = null;
+      saveState();
+      renderApp();
+      showToast(isApproved ? 'Clinical summary approved & synced to nursing/family' : 'Draft submitted for Attending Doctor approval', 'success');
+    });
+  }
+
+  const discardBtn = document.getElementById('discardAIDraftBtn');
+  if (discardBtn) discardBtn.addEventListener('click', () => { pendingAIDraft = null; renderMainContent(); });
+
+  document.querySelectorAll('[data-approve-existing]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [pid, nid] = btn.getAttribute('data-approve-existing').split(':');
+      const p = state.patients.find(x => x.id === pid);
+      const note = p && p.clinicalNotes.find(n => n.id === nid);
+      if (note) {
+        note.approved = true;
+        note.approvedBy = user.name;
+        addLog(`Approved pending AI note for ${p.name} (${p.id})`);
+        saveState();
+        renderApp();
+        showToast('Clinical note approved', 'success');
+      }
+    });
+  });
+}
+
+// ============================================================
+// 7. FAMILY PORTAL (PRIVACY-PRESERVING)
+// ============================================================
+
+function renderFamilyPortal(user) {
+  const p = state.patients.find(x => x.id === state.selectedPatientId) || state.patients[0];
+  const doc = getUserById(p.assignedDoctorId);
+
+  return `
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Verified Family Portal</h2>
+          <p class="text-xs text-slate-600">Viewing approved status updates for <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.id)}). Private clinical notes &amp; internal hospital logs are protected.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-[11px] font-semibold text-amber-800 shrink-0">Privacy Protected</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Current Status</div>
+          <div class="text-sm font-bold text-teal-700 mt-1">${escapeHtml(p.status)}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Department &amp; Location</div>
+          <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(p.department)} • ${escapeHtml(p.bedId || 'Cleared')}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Assigned Physician</div>
+          <div class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(doc.name)}</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-sm text-slate-900 mb-4">Doctor-Approved Treatment Progress</h3>
+        <div class="space-y-3">
+          ${p.familyUpdates.map(u => `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                <span class="font-semibold text-slate-800">${escapeHtml(u.author)}</span>
+                <span>${escapeHtml(u.time)}</span>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(u.text)}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindFamilyPortalEvents() {}
+
+// ============================================================
+// 8. INTERNAL STAFF COMMUNICATIONS & AUDIT LOGS
+// ============================================================
+
+function renderCommsView(user) {
+  const channels = ['#ER-Triage', '#ICU-Floor', '#Pharmacy-Sync', '#General-Broadcast'];
+  const msgs = state.chatMessages.filter(m => m.channel === state.activeChatChannel);
+
+  return `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">Internal Staff Communication</h2>
+      <p class="text-sm text-slate-500">Real-time department coordination to eliminate handoff gaps.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-4 min-h-[420px]">
+      <div class="border-b md:border-b-0 md:border-r border-slate-200 p-3 bg-slate-50 space-y-1">
+        ${channels.map(c => `
+          <button type="button" data-chat-channel="${c}" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold ${state.activeChatChannel === c ? 'bg-teal-600 text-white' : 'text-slate-700 hover:bg-slate-200'}">${escapeHtml(c)}</button>
+        `).join('')}
+      </div>
+      <div class="md:col-span-3 flex flex-col justify-between p-4">
+        <div class="space-y-3 max-h-80 overflow-y-auto mb-4">
+          ${msgs.map(m => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-slate-900">${escapeHtml(m.sender)} <span class="font-normal text-teal-700">(${escapeHtml(m.role)})</span></span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(m.time)}</span>
+              </div>
+              <p class="text-slate-700">${escapeHtml(m.text)}</p>
+            </div>
+          `).join('')}
+          ${!msgs.length ? `<div class="text-xs text-slate-400 text-center py-8">No messages in ${escapeHtml(state.activeChatChannel)} yet.</div>` : ''}
+        </div>
+        <form id="staffChatForm" class="flex gap-2">
+          <input id="staffChatInput" type="text" placeholder="Message ${escapeHtml(state.activeChatChannel)}..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Send</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function bindCommsEvents(user) {
+  document.querySelectorAll('[data-chat-channel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeChatChannel = btn.getAttribute('data-chat-channel');
+      saveState();
+      renderMainContent();
+    });
+  });
+  document.getElementById('staffChatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('staffChatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    state.chatMessages.push({
+      id: 'm_' + Date.now(),
+      channel: state.activeChatChannel,
+      sender: user.name,
+      role: ROLES[user.role].short,
+      time: getNowStr().slice(11),
+      text: txt
+    });
+    saveState();
+    renderMainContent();
+  });
+}
+
+function renderLogsView() {
+  return `
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">System Activity &amp; Audit Logs</h2>
+      <p class="text-sm text-slate-500">Immutable record of admissions, triage overrides, AI approvals, and discharges.</p>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">
+      ${state.activityLogs.map(l => `
+        <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-900">${escapeHtml(l.actor)}</span>
+            <span class="text-teal-700 font-medium">(${escapeHtml(l.role)})</span>
+            <span class="text-slate-700 ml-1">— ${escapeHtml(l.action)}</span>
+          </div>
+          <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(l.time)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function bindLogsEvents() {}
+
+// ============================================================
+// MODALS: ADMIT PATIENT, PATIENT CHART/OVERRIDE, VITALS, TASK
+// ============================================================
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+}
+
+function openAdmitPatientModal() {
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Register &amp; AI-Triage New Patient</h3>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="admitForm" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Full Name *</label>
+            <input id="admName" type="text" required placeholder="e.g., Vikram Deshpande" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Age *</label>
+            <input id="admAge" type="number" required min="1" max="120" value="45" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Gender</label>
+            <select id="admGender" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"><option>Male</option><option>Female</option><option>Other</option></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">BP (mmHg)</label>
+            <input id="admBp" type="text" value="140/90" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">HR (bpm)</label>
+            <input id="admHr" type="number" value="105" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">SpO2 (%)</label>
+            <input id="admSpo2" type="number" value="94" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">Predefined Symptoms</label>
+          <div class="flex flex-wrap gap-1.5">
+            ${PREDEFINED_SYMPTOMS.slice(0, 8).map(s => `
+              <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                <input type="checkbox" value="${escapeHtml(s)}" class="adm-sym-cb rounded text-teal-600" />
+                <span>${escapeHtml(s)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Chief Complaint &amp; Custom Notes *</label>
+          <textarea id="admComplaint" rows="2" required placeholder="Describe presenting symptoms..." class="w-full rounded-xl border border-slate-300 p-2.5"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAdmitBtn" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">Run AI Triage &amp; Admit</button>
+        </div>
+      </form>
+    </div>
+  `);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('cancelAdmitBtn').addEventListener('click', closeModal);
+  document.getElementById('admitForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('admName').value.trim();
+    const age = Number(document.getElementById('admAge').value);
+    const gender = document.getElementById('admGender').value;
+    const vitals = {
+      bp: document.getElementById('admBp').value.trim() || '120/80',
+      hr: Number(document.getElementById('admHr').value) || 80,
+      spo2: Number(document.getElementById('admSpo2').value) || 98,
+      temp: 37.2,
+      rr: 18,
+      updatedAt: 'Just now'
+    };
+    const symptoms = Array.from(document.querySelectorAll('.adm-sym-cb:checked')).map(c => c.value);
+    const complaint = document.getElementById('admComplaint').value.trim();
+
+    const triage = runAITriageAndAllocation(symptoms, vitals, complaint);
+    const newId = 'CF-' + (1001 + state.patients.length);
+    const bedId = triage.allocatedBed ? triage.allocatedBed.id : null;
+    if (triage.allocatedBed) {
+      triage.allocatedBed.status = 'Occupied';
+      triage.allocatedBed.patientId = newId;
+    }
+
+    state.patients.unshift({
+      id: newId,
+      name,
+      age,
+      gender,
+      contact: '+91 98000 00000',
+      familyContact: 'Verified Next-of-Kin',
+      admittedAt: getNowStr(),
+      status: triage.severity === 'Critical' ? 'Admitted - Critical Care' : 'Admitted - Active',
+      severity: triage.severity,
+      department: triage.department,
+      assignedDoctorId: triage.recommendedDoc.id,
+      assignedNurseId: triage.severity === 'Critical' ? 'u_nurse1' : 'u_nurse1',
+      bedId,
+      chiefComplaint: complaint,
+      symptoms,
+      vitals,
+      clinicalNotes: [],
+      medications: [],
+      familyUpdates: [
+        { time: getNowStr(), author: 'CareFlow Triage', text: `Patient admitted to ${triage.department}${bedId ? ' (' + bedId + ')' : ''} under ${triage.recommendedDoc.name}.` }
+      ]
+    });
+
+    addLog(`Admitted ${name} (${newId}) -> AI Triage: ${triage.severity}, Dept: ${triage.department}, Bed: ${bedId || 'Waitlist'}`);
+    addNotification(`New ${triage.severity} admission: ${name} -> ${bedId || 'Waitlist'}`, triage.severity === 'Critical' ? 'critical' : 'info');
+    saveState();
+    closeModal();
+    renderApp();
+    showToast(`Admitted ${name} (${triage.severity}) -> ${bedId || 'Waitlist'}`, 'success');
+  });
+}
+
+function openPatientDetailModal(patientId) {
+  const p = state.patients.find(x => x.id === patientId);
+  if (!p) return;
+  const user = getCurrentUser();
+  const canOverride = ['admin', 'head_nurse', 'doctor'].includes(user.role) && p.status !== 'Discharged';
+  const availBeds = state.beds.filter(b => b.status === 'Available');
+
+  openModal(`
+    <div class="p-6 text-xs">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">${escapeHtml(p.name)} <span class="text-slate-400 font-normal">(${escapeHtml(p.id)})</span></h3>
+          <p class="text-slate-500">${p.age}y ${escapeHtml(p.gender)} • Admitted ${escapeHtml(p.admittedAt)}</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div><span class="text-slate-400 block">Triage</span><strong>${escapeHtml(p.severity)}</strong></div>
+        <div><span class="text-slate-400 block">Department</span><strong>${escapeHtml(p.department)}</strong></div>
+        <div><span class="text-slate-400 block">Bed</span><strong class="text-teal-700">${escapeHtml(p.bedId || 'None')}</strong></div>
+        <div><span class="text-slate-400 block">Vitals</span><strong>${escapeHtml(p.vitals.bp)} / ${p.vitals.spo2}%</strong></div>
+      </div>
+      <p class="mb-4 text-slate-700"><strong>Chief Complaint:</strong> ${escapeHtml(p.chiefComplaint)}</p>
+
+      ${canOverride ? `
+        <form id="overrideForm" class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 mb-4">
+          <div class="font-bold text-slate-900">Authorized Staff Triage / Bed / Doctor Override</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="ovSeverity" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+              <option ${p.severity === 'Critical' ? 'selected' : ''}>Critical</option>
+              <option ${p.severity === 'Moderate' ? 'selected' : ''}>Moderate</option>
+              <option ${p.severity === 'Stable' ? 'selected' : ''}>Stable</option>
+            </select>
+            <select id="ovDoctor" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+              ${USERS.filter(u => u.role === 'doctor').map(d => `<option value="${d.id}" ${d.id === p.assignedDoctorId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+            </select>
+            <select id="ovBed" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
+              <option value="${escapeHtml(p.bedId || '')}">Keep ${escapeHtml(p.bedId || 'None')}</option>
+              ${availBeds.map(b => `<option value="${b.id}">Move to ${escapeHtml(b.id)} (${escapeHtml(b.ward)})</option>`).join('')}
+            </select>
+          </div>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Apply Override</button>
+        </form>
+      ` : ''}
+    </div>
+  `);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  const ovForm = document.getElementById('overrideForm');
+  if (ovForm) {
+    ovForm.addEventListener('submit', e => {
+      e.preventDefault();
+      p.severity = document.getElementById('ovSeverity').value;
+      p.assignedDoctorId = document.getElementById('ovDoctor').value;
+      const newBedId = document.getElementById('ovBed').value;
+      if (newBedId && newBedId !== p.bedId) {
+        if (p.bedId) {
+          const oldB = state.beds.find(b => b.id === p.bedId);
+          if (oldB) { oldB.status = 'Cleaning'; oldB.patientId = null; }
+        }
+        const newB = state.beds.find(b => b.id === newBedId);
+        if (newB) { newB.status = 'Occupied'; newB.patientId = p.id; }
+        p.bedId = newBedId;
+      }
+      addLog(`Staff override applied for ${p.name} (${p.id}): ${p.severity}, Bed ${p.bedId || 'None'}`);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Override saved & logged', 'success');
+    });
+  }
+}
+
+function openVitalsModal(patientId) {
+  const p = state.patients.find(x => x.id === patientId);
+  if (!p) return;
+  openModal(`
+    <div class="p-6 text-xs">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Update Vitals — ${escapeHtml(p.name)}</h3>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="vitalsForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">BP</label><input id="vBp" type="text" value="${escapeHtml(p.vitals.bp)}" class="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">HR (bpm)</label><input id="vHr" type="number" value="${p.vitals.hr}" class="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">SpO2 (%)</label><input id="vSpo2" type="number" value="${p.vitals.spo2}" class="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+          <div><label class="block font-semibold mb-1">Temp (°C)</label><input id="vTemp" type="number" step="0.1" value="${p.vitals.temp}" class="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-semibold">Save Vitals</button>
+      </form>
+    </div>
+  `);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('vitalsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    p.vitals.bp = document.getElementById('vBp').value.trim();
+    p.vitals.hr = Number(document.getElementById('vHr').value);
+    p.vitals.spo2 = Number(document.getElementById('vSpo2').value);
+    p.vitals.temp = Number(document.getElementById('vTemp').value);
+    p.vitals.updatedAt = 'Just now';
+    if (p.vitals.spo2 < 92 || p.vitals.hr > 120) {
+      p.severity = 'Critical';
+      const msg = `CRITICAL VITALS ALERT: ${p.name} (${p.bedId || p.id}) SpO2 ${p.vitals.spo2}%, HR ${p.vitals.hr}`;
+      state.emergencyBanner = msg;
+      addNotification(msg, 'critical');
+      showToast(msg, 'error');
+    } else {
+      showToast('Vitals updated', 'success');
+    }
+    addLog(`Updated vitals for ${p.name}: BP ${p.vitals.bp}, HR ${p.vitals.hr}, SpO2 ${p.vitals.spo2}%`);
+    saveState();
+    closeModal();
+    renderApp();
+  });
+}
+
+function openNewTaskModal() {
+  const activePts = state.patients.filter(p => p.status !== 'Discharged');
+  const nurses = USERS.filter(u => u.role === 'nurse');
+  openModal(`
+    <div class="p-6 text-xs">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">Assign Nursing Task</h3>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="newTaskForm" class="space-y-3">
+        <div>
+          <label class="block font-semibold mb-1">Patient</label>
+          <select id="tPt" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">${activePts.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.bedId || p.id)})</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Assign To Nurse</label>
+          <select id="tNurse" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">${nurses.map(n => `<option value="${n.id}">${escapeHtml(n.name)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Task Description</label>
+          <input id="tTitle" type="text" required placeholder="e.g., Administer IV fluids & check temperature" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Priority</label><select id="tPrio" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"><option>Critical</option><option>Moderate</option><option>Routine</option></select></div>
+          <div><label class="block font-semibold mb-1">Due</label><input id="tDue" type="text" value="30 mins" class="w-full rounded-lg border border-slate-300 px-3 py-2" /></div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-semibold">Assign Task</button>
+      </form>
+    </div>
+  `);
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  document.getElementById('newTaskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.nursingTasks.unshift({
+      id: 'task_' + Date.now(),
+      patientId: document.getElementById('tPt').value,
+      assignedTo: document.getElementById('tNurse').value,
+      title: document.getElementById('tTitle').value.trim(),
+      priority: document.getElementById('tPrio').value,
+      due: document.getElementById('tDue').value.trim(),
+      completed: false
+    });
+    addLog(`Assigned nursing task: ${document.getElementById('tTitle').value.trim()}`);
+    saveState();
+    closeModal();
+    renderApp();
+    showToast('Task assigned to nurse', 'success');
+  });
+}
+
+// ============================================================
+// GLOBAL EVENT LISTENERS
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  initLoginScreen();
+  renderApp();
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const uid = document.getElementById('loginUserSelect').value;
+    const pin = document.getElementById('loginPinInput').value.trim();
+    const user = getUserById(uid);
+    const err = document.getElementById('loginError');
+    if (pin !== user.pin) {
+      err.textContent = `Invalid passcode for ${ROLES[user.role].label}.`;
+      err.classList.remove('hidden');
+      return;
+    }
+    if (user.role === 'family') {
+      const code = document.getElementById('familyPatientCode').value.trim().toUpperCase();
+      if (!state.patients.some(p => p.id === code)) {
+        err.textContent = 'Patient access code not found (try CF-1001).';
+        err.classList.remove('hidden');
+        return;
+      }
+      user.linkedPatientId = code;
+    }
+    err.classList.add('hidden');
+    loginAs(uid);
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    state.currentUserId = null;
+    saveState();
+    renderApp();
+  });
+
+
+
+  document.getElementById('notifBellBtn').addEventListener('click', () => {
+    document.getElementById('notifDropdown').classList.toggle('hidden');
+  });
+  document.getElementById('markAllReadBtn').addEventListener('click', () => {
+    state.notifications.forEach(n => n.read = true);
+    saveState();
+    renderApp();
+  });
+
+  document.getElementById('triggerCodeBtn').addEventListener('click', () => {
+    const u = getCurrentUser();
+    const msg = `CODE BLUE / RAPID RESPONSE triggered by ${u.name} (${u.department})`;
+    state.emergencyBanner = msg;
+    addNotification(msg, 'critical');
+    addLog(msg);
+    saveState();
+    renderApp();
+    showToast('Emergency Code Alert broadcast to all clinical staff', 'error');
+  });
+
+  document.getElementById('dismissEmergencyBanner').addEventListener('click', () => {
+    state.emergencyBanner = null;
+    saveState();
+    renderApp();
+  });
+
+  const resetHandler = () => {
+    state = createDefaultState();
+    saveState();
+    renderApp();
+    showToast('Demo dataset reset to initial state', 'info');
+  };
+  document.getElementById('resetDemoBtnLogin').addEventListener('click', resetHandler);
+  document.getElementById('resetDemoBtnApp').addEventListener('click', resetHandler);
+
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileDrawer').classList.remove('hidden'));
+  document.getElementById('closeMobileDrawer').addEventListener('click', () => document.getElementById('mobileDrawer').classList.add('hidden'));
+  document.getElementById('mobileDrawerBackdrop').addEventListener('click', () => document.getElementById('mobileDrawer').classList.add('hidden'));
+  document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+});
+</script>
+</body>
+</html>
