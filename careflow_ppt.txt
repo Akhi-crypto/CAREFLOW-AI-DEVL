@@ -1,0 +1,122 @@
+CAREFLOW AI — PPT/presentation outline for final year project/demo
+
+SLIDE 1: TITLE SLIDE
+--------------------------------
+CareFlow AI
+Smart Hospital Management & AI Patient Coordination
+Final Year Project / Live Demo
+Department of Computer Science
+
+SLIDE 2: PROJECT OVERVIEW
+--------------------------------
+• Full-stack hospital management portal
+• AI-powered patient triage and clinical decision support
+• Role-based access for 6 user roles
+• Real-time bed & ward management
+• Staff communications & audit logging
+
+SLIDE 3: TECHNOLOGY STACK
+--------------------------------
+Frontend:
+• HTML5 + Tailwind CSS 3.4.17 (CDN)
+• Google Fonts: Inter, IBM Plex Mono
+• Vanilla JavaScript (ES6+)
+• Chart.js 4.4.1 (for visualizations)
+• localStorage (client-side state persistence)
+
+Architecture:
+• Single-page application (SPA)
+• Zero-configuration, CORS-less deployment
+• Responsive design (mobile/tablet/desktop)
+• Client-side AI engine (no backend required)
+
+SLIDE 4: CORE ARCHITECTURE
+--------------------------------
+1. Authentication & RBAC (6 roles)
+2. AI Triage Engine (3-tier priority: Critical/Moderate/Stable)
+3. Clinical NLP Analyzer (structured summary extraction)
+4. Bed & Ward Allocation (3-state lifecycle)
+5. Staff Communication Channels (4 chat channels)
+6. Activity & Audit Logging (immutable records)
+
+SLIDE 5: AI TRIAGE ENGINE
+--------------------------------
+Deterministic 3-step priority classifier:
+Step 1 — Critical: SpO2 < 92%, HR > 120 or < 50, Systolic BP < 90 or > 180, red-flag keywords (chest pain, cardiac, stroke, seizure, severe bleeding, anaphylaxis)
+Step 2 — Moderate: Temp >= 38.5°C, SpO2 92-94%, HR 101-120, keywords (trauma, bleeding, SOB, syncope, hypertension)
+Step 3 — Stable: All vitals normal, no red-flag keywords
+Department routing based on symptom profiling + load-balanced physician assignment (lowest caseload)
+
+SLIDE 6: CLINICAL NLP & AI ASSISTANT
+--------------------------------
+• Extracts: symptoms, observations, possible causes, diagnosis, medications, treatment plan, warnings, risk level
+• Doctor approval gate: only attending physicians can approve & save to EHR
+• Draft submission for review by senior clinicians
+• Automatic medication list generation
+• Family portal opt-in for sanitized progress updates
+
+SLIDE 7: BED & WARD MANAGEMENT
+--------------------------------
+3-state lifecycle: Available → Occupied → Cleaning
+• On discharge: bed auto-transitions to Cleaning
+• Manual sanitization marking returns bed to Available
+• Real-time capacity visualization per ward
+• No double-booking through live status checks
+• 17 beds across 5 wards: ICU, Emergency Bay, Cardiology, Pulmonology, General Ward A
+
+SLIDE 8: ROLE-BASED WORKSPACES
+--------------------------------
+| Role | Primary View | Key Actions |
+|------|-------------|-------------|
+| Admin | Hospital Command Center | Capacity overview, bottleneck radar, staff analytics |
+| Head Nurse | Nursing Coordination | Task assignment, vitals monitoring, handover notes |
+| Nurse | Nurse Station | Vitals updates, medication admin, task completion |
+| Doctor | Physician Workflow | Patient queue, AI summaries, diagnosis approval |
+| Assistant Doctor | AI Support | Note analysis, draft submissions |
+| Family | Patient Portal | Status viewing, approved updates only |
+
+SLIDE 9: LIVE DEMO SCENARIOS
+--------------------------------
+Scenario 1: Emergency Admission
+• Nurse registers patient with chest pain & low SpO2
+• AI auto-classifies as Critical
+• Routes to ICU, assigns available bed
+• Critical alert banner triggers
+• Doctor receives AI summary for review
+
+Scenario 2: Routine Patient Follow-up
+• Head nurse assigns nursing tasks
+• Vitals monitored and updated
+• Medication administration tracked
+• Shift handover notes posted
+• Family receives approved updates
+
+Scenario 3: Discharge & Bed Recovery
+• Doctor clears patient for discharge
+• Bed transitions to Cleaning state
+• Housekeeping notified
+• Bed marked Available after sanitization
+• Cycle repeats for next patient
+
+SLIDE 10: LIVE DEMO ACCESS
+--------------------------------
+• Open careflow_ai.html in any modern browser
+• No installation or server required for basic functionality
+• LocalStorage preserves state across sessions
+• Visit: http://localhost:8000 (with Python HTTP server)
+• OR simply double-click careflow_ai.html
+• All 6 roles functional: admin, head_nurse, nurse, doctor, assistant_doctor, family
+
+SLIDE 11: CONCLUSION & FUTURE WORK
+--------------------------------
+• CareFlow AI provides immediate value in hospital resource management
+• Client-side architecture ensures privacy, zero deployment cost, and offline capability
+• Future: FHIR API integration, cloud sync, ML model continuous learning, IoT device integration
+• Report available in LaTeX (IEEE template) and PDF formats
+• Project source: https://github.com/Akhi-crypto/CAREFLOW-AI-DEVL
+
+SLIDE 12: THANK YOU
+--------------------------------
+Questions & Discussion
+Contact: [Your Contact Information]
+GitHub: https://github.com/Akhi-crypto/CAREFLOW-AI-DEVL

@@ -1,0 +1,101 @@
+CAREFLOW AI — LIVE DEMO QUICK START GUIDE
+============================================
+
+QUICK START (NO INSTALL REQUIRED):
+----------------------------------
+1. Navigate to: C:\Users\ASUS\OneDrive\Desktop\CAREFLOW-AI-DEVL\
+2. Double-click careflow_ai.html to open in any modern browser
+   OR open from: http://localhost:8000/careflow_ai.html
+
+USING THE PYTHON HTTP SERVER (for full functionality):
+------------------------------------------------------
+1. Ensure Python is installed (3.x recommended)
+2. Open terminal/prompt in: C:\Users\ASUS\OneDrive\Desktop\CAREFLOW-AI-DEVL\
+3. Run: python start_server.py
+4. Visit: http://localhost:8000 in your browser
+5. Click on careflow_ai.html link to load the application
+
+LOGIN CREDENTIALS (demo mode):
+------------------------------
+All roles use PIN: admin123
+
+Select role from dropdown or click quick-fill buttons:
+• Admin (Dr. Arvind Kulkarni) — hospital command center
+• Head Nurse (Meera Deshmukh) — nursing coordination
+• Staff Nurse (Priya Nair) — patient care tasks
+• Doctor (Dr. Siddharth Rao) — AI clinical assistant
+• Assistant Doctor (Dr. Kabir Verma) — AI note support
+• Family Member (Suresh Patil) — patient status viewing
+
+LIVE DEMO SCENARIOS:
+--------------------
+
+SCENARIO 1: Emergency Critical Admission
+1. Log in as Admin or Head Nurse
+2. Click "+ Admit New Patient" or navigate to "Patients" tab
+3. Select "Register & Admit Patient"
+4. Enter patient: 55yo male, chest pain, SpO2 88%, HR 118 bpm
+5. AI automatically classifies as CRITICAL
+6. System routes to ICU, allocates available bed (ICU-01)
+7. Critical alert banner appears at top
+8. Nursing tasks auto-generate (ECG, troponin blood draw)
+9. Doctor can review AI clinical summary & approve
+
+SCENARIO 2: Routine Ward Round
+1. Log in as Head Nurse
+2. Navigate to "Nursing" tab
+3. View assigned patient vitals (BP, HR, SpO2, Temp)
+4. Update vitals for any patient — triggers auto-reassessment
+5. Mark nursing tasks as completed
+6. Post shift handover notes
+7. View medication administration schedule
+8. Family portal shows approved updates automatically
+
+SCENARIO 3: AI Clinical Note Approval
+1. Log in as Doctor
+2. Navigate to "AI Clinical Assistant" tab
+3. Select patient from dropdown
+4. Pre-select symptoms or enter free-text clinical notes
+5. Click "Analyze Notes with CareFlow AI"
+6. AI generates structured summary (diagnosis, medications, treatment plan)
+7. Review summary — optionally approve & save to EHR
+8. Approved summary syncs to nursing dashboard & family portal
+9. Medications auto-added to patient's medication list
+
+SCENARIO 4: Bed Management & Discharge
+1. Log in as Doctor
+2. View "Bed & Ward Map" tab
+3. See real-time bed occupancy across all wards
+4. Select patient ready for discharge
+5. Click "Discharge" — bed transitions to Cleaning state
+6. Housekeeping marks bed as Available after sanitization
+7. Bed becomes available for new admission
+
+KEY FEATURES VERIFIED:
+----------------------
+▸ All 6 user roles fully functional
+▸ AI triage engine with 3-tier priority classification
+▸ Clinical NLP with doctor approval gate
+▸ Real-time bed allocation with 3-state lifecycle
+▸ Nursing task management with completion tracking
+▸ Medication administration schedule
+▸ Shift handover notes system
+▸ Staff communication channels (4 chat channels)
+▸ Activity/audit logging of all user actions
+▸ Family portal with privacy-protected updates
+▸ Responsive design (mobile, tablet, desktop)
+▸ localState persistence across sessions
+▸ Emergency broadcast banner system
+▸ Predictive bottleneck radar (pharmacy, housekeeping, radiology)
+
+TROUBLESHOOTING:
+----------------
+• If charts don't render: ensure Chart.js CDN is accessible
+• If localStorage fails: clear browser cache or use incognito mode
+• If login fails: verify PIN is "admin123"
+• If role features missing: ensure you've selected a valid role
+• Best experience: use Chrome, Edge, or Firefox latest version
+
+PROJECT SOURCE:
+---------------
+https://github.com/Akhi-crypto/CAREFLOW-AI-DEVL

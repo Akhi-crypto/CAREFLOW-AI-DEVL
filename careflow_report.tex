@@ -1,0 +1,202 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandsubtraining
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{datetime}
+\usepackage{lastpage}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,     
+    urlcolor=cyan,
+    pdftitle={CareFlow AI: Smart Hospital Management & AI Patient Coordination},
+    pdfpagemode=UseNone,
+}
+
+\title{CareFlow AI:\\Smart Hospital Management and AI-Powered Patient Coordination\\Technical Report}
+\author{
+\IEEEauthorblockN{Development Team}
+\IEEEauthorblockA{
+Department of Computer Science \\
+Hospital Informatics Research Group \\
+}
+}
+\date{\today}
+\pagestyle{fancy}
+\fancyhead[LO]{CareFlow AI — Technical Report}
+\fancyhead[RE]{CareFlow AI — Technical Report}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\fancyfoot[RO,LE]{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+  CareFlow AI is a comprehensive full-stack application designed for smart hospital resource management and AI-powered patient coordination. The system integrates real-time bed management, AI-driven triage and clinical decision support, role-based access control for six user roles (admin, head nurse, nurse, doctor, assistant doctor, family), and seamless staff communications. This report details the technology stack, architecture, core algorithms, and implementation aspects of the CareFlow AI system.
+\end{abstract}
+
+\section{Introduction}
+Hospital resource management and patient coordination remain significant challenges in modern healthcare delivery. CareFlow AI addresses these challenges by providing a unified digital platform that automates patient triage, bed allocation, clinical documentation, and inter-staff communication. The system leverages artificial intelligence to assist clinical decision-making while maintaining human-in-the-loop control for all critical decisions.
+
+\section{Technology Stack}
+\subsection{Frontend Technologies}
+\begin{itemize}
+  \item \textbf{HTML5:} Markup structure for the web application semantic layout, responsive design, and accessibility.
+  \item \textbf{CSS3:} Custom styling using Tailwind CSS 3.4.17 via CDN for rapid UI development with utility-first classes. Google Fonts integration for Inter and IBM Plex Mono typefaces.
+  \item \textbf{Javascript (ES6+):} Core logic, state management, UI rendering, AI triage engine, and clinical NLP pipeline implemented in vanilla JavaScript without external frameworks for maximum performance and minimal dependencies.
+  \item \textbf{Chart.js 4.4.1:} Data visualization library for bed utilization charts, inflow forecasting graphs, and severity distribution visualizations embedded directly via CDN.
+  \item \fontspec{Google Fonts:} 'Inter' (sans-serif, weights 400-800) for UI text and 'IBM Plex Mono' (monospace) for code snippets and metric displays.
+\end{itemize}
+
+\subsection{Backend \& Infrastructure}
+\begin{itemize}
+  \item \textbf{LocalStorage:} Client-side persistence layer for application state, patient records, and user preferences. No server-side database required for the base implementation.
+  \item \textbf{Responsive Design:} Mobile-first approach with Tailwind CSS breakpoints supporting desktop (lg), tablet, and mobile form factors.
+  \item \textbf{CORS\-less Architecture:} Zero-configuration deployment — all processing occurs in the client browser, making it ideal for offline or restricted-network hospital environments.
+\end{itemize}
+
+\subsection{Development Tools}
+\begin{itemize}
+  \item \textbf{VS Code:} Primary development environment.
+  \item \textbf{Chrome DevTools:} Debugging and performance profiling.
+  \item \textbf{Python \& pdfplumber:} Used for instructions extraction and report generation.
+  \item \textbf{Overleaf:} LaTeX-based report authoring with IEEE template compliance.
+\end{itemize}
+
+\section{System Architecture}
+CareFlow AI follows a single-page application (SPA) architecture with the following key modules:
+
+\subsection{Authentication \& Role-Based Access Control (RBAC)}
+  The system supports six distinct user roles, each with tailored dashboard access and functionality:
+  \begin{itemize}
+    \item \textbf{Admin:} Hospital-wide command center, predictive bottleneck analysis, staff management, activity/audit logs.
+    \item \textbf{Head Nurse:} Nursing coordination, task assignment, shift handovers, critical vital monitoring.
+    \item \textbf{Nurse:} Patient vitals updates, medication administration, task completion, ward-level monitoring.
+    \item \textbf{Doctor:} Assigned patient queue, AI clinical assistant with NLP analysis, diagnosis approval, discharge management.
+    \item \textbf{Assistant Doctor:} Limited doctor features, AI clinical note generation support.
+    \item \textbf{Family Member:} Privacy-preserved patient status viewing, approved updates only, no clinical details access.
+  \end{itemize}
+  Role determination drives: navigation tab availability, widget visibility, AI assistant access permissions, and data filtering.
+
+\subsection{AI Triage \& Allocation Engine}
+  The core triage algorithm (\texttt{runAITriageAndAllocation}) evaluates patient intake data through a deterministic three-tier priority system:
+  \begin{enumerate}
+    \item \textbf{Critical Threshold Check:} SpO2 $<$ 92\%, HR $>$ 120 or $<$ 50 bpm, Systolic BP $<$ 90 or $>$ 180 mmHg, and high-risk clinical keywords (chest pain, unconscious, stroke, seizure, severe bleeding, cardiac, anaphylaxis).
+    \item \textbf{Moderate Priority Evaluation:} Temperature $\ge$ 38.5$^\circ$C, SpO2 92--94\%, HR 101--120 bpm, and keywords (trauma, bleeding, shortness of breath, syncope, hypertension).
+    \item \textbf{Stable Assignment:} All vitals within normal bounds and no red-flag keywords present.
+  \end{enumerate}
+  Following severity assignment, the engine routes patients to appropriate departments (Cardiology, Pulmonology, Emergency \& Trauma, General Medicine) based on symptom profiles and assigns the attending physician with the lowest current active caseload.
+
+\subsection{Clinical Natural Language Processing (NLP)}
+  The \texttt{analyzeClinicalNotesNLP} function extracts structured data from unstructured clinical notes and predefined symptom checklists. It maps findings to:
+  \begin{itemize}
+    \item Extracted symptom list with deduplication
+    \item Clinical observations based on vital sign context
+    \item Possible causes (differential diagnosis options)
+    \item Structured diagnosis statement
+    \item Medication recommendations
+    \item Treatment and monitoring plans
+    \item Risk level assessment (Critical/Moderate/Low based on patient severity)
+    \item Warning flags for immediate clinical attention
+  \end{itemize}
+  The extracted summary follows a strict approval gate: only attending physicians can approve and save AI-generated summaries to the patient EHR, while drafts can be submitted for review.
+
+\subsection{Bed \& Ward Allocation}
+  The bed allocator maintains three-state lifecycle: \textit{Available} $\rightarrow$ \textit{Occupied} $\rightarrow$ \textit{Cleaning}. On discharge, beds automatically transition to Cleaning state and require manual sanitization marking before returning to Available. The system ensures no double-booking through live bed status checks against the full bed inventory.
+
+\subsection{Staff Communication Channels}
+  Dedicated chat channels for department coordination: \#ER-Triage, \#ICU-Floor, \#Pharmacy-Sync, \#General-Broadcast. Messages are tied to the active user session and persist via localStorage.
+
+\subsection{Activity \& Audit Logging}
+  Every user action (login, patient admission, task completion, AI approval, bed status change) generates an immutable audit log entry with actor, role, timestamp, and action description. Logs support hospital compliance and quality improvement initiatives.
+
+\section{Core Features Demonstration}
+\subsection{Dashboard Analytics}
+  The admin and head nurse dashboards display key performance indicators including active patient count, available bed ratio (with visual progress bar), critical case tally, pending nursing tasks, and staff-on-duty count. Real-time charts visualize ward bed utilization and AI patient inflow forecasts.
+
+\subsection{AI Clinical Assistant}
+  The AI Clinical Assistant module (accessible to doctors and assistant doctors) provides:
+  \begin{enumerate}
+    \item Patient selection from active roster
+    \item Predefined symptom checkbox selection
+    \item Free-text clinical note entry
+    \item AI-powered NLP analysis generating structured summary
+    \item Doctor review and approval gate
+    \item Automatic medication list generation
+    \item Family portal update publication (opt-in)
+    \item Saved summary storage in patient EHR
+  \end{enumerate}
+
+\subsection{Patient Triage Workflow}
+  The end-to-end triage workflow demonstrates the system's capabilities:
+  \begin{enumerate}
+    \item Nurse registers new patient via admit modal
+    \item AI triage engine evaluates vitals and symptoms
+    \item Appropriate department and physician assignment
+    \item Live bed allocation from available inventory
+    \item Patient added to dashboard with full clinical profile
+    \item Nursing tasks assigned and tracked
+    \item AI clinical summary generated for doctor review
+    \item Family receives approved progress updates
+    \item Discharge process with bed recovery and cleanup
+  \end{enumerate}
+
+\subsection{Role-Specific Workspaces}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Role} & \textbf{Primary View} & \textbf{Key Actions} \\
+    \midrule
+    Admin & Hospital Command Center & Capacity overview, bottleneck radar, staff analytics \\
+    Head Nurse & Nursing Coordination & Task assignment, vitals monitoring, handover notes \\
+    Nurse & Nurse Station & Vitals updates, medication admin, task completion \\
+    Doctor & Physician Workflow & Patient queue, AI summaries, diagnosis approval \\
+    Assistant Doctor & AI Support & Note analysis, draft submissions \\
+    Family & Patient Portal & Status viewing, approved updates only \\
+    \bottomrule
+  \end{tabular}
+
+\section{Implementation Details}
+\subsection{State Management}
+  The application maintains a single JavaScript \texttt{state} object containing all reactive data (patients, beds, users, notifications, logs, etc.). State persistence is handled via \texttt{localStorage} under the key \texttt{careflow\_ai\_state\_v2}. The \texttt{loadState()} and \texttt{saveState()} functions ensure session recovery across browser restarts.
+
+\subsection{Event Rendering Pipeline}
+  The rendering pipeline follows: \texttt{renderApp()} $\rightarrow$ \texttt{renderMainContent()} $\rightarrow$ \texttt{render\{Tab\}(user)} $\rightarrow$ \texttt{bind\{Tab\}Events()}. Chart instances are destroyed and recreated on each tab switch to prevent memory leaks. The navigation state (\texttt{activeTab}) is preserved across role changes.
+
+\subsection{Responsive Breakpoints}
+  Tailwind CSS utility classes manage layout across three primary breakpoints:
+  \begin{itemize}
+    \item \textbf{Mobile:} Single-column layout, bottom mobile drawer navigation, stacked content.
+    \item \textbf{Tablet (lg):} Two-column layouts for side-by-side panels, expanded navigation.
+    \item \textbf{Desktop (xl):} Full-featured dashboard grids, multi-widget arrangements, chart canvases.
+  \end{itemize}
+
+\section{Future Enhancements}
+\begin{itemize}
+  \item Cloud-synced patient records with FHIR API integration
+  \item Machine learning model improvements with continuous learning from approved summaries
+  \item Multilingual interface support (Spanish, French, Arabic)
+  \item Integration with vital signs monitoring devices via IoT protocols
+  \item Advanced predictive analytics for readmission risk and resource forecasting
+  \item HL7/DICOM integration for hospital information system (HIS) interoperability
+\end{itemize}
+
+\section{Conclusion}
+CareFlow AI demonstrates a practical, client-side implementable solution for modern hospital management challenges. By combining AI-powered clinical decision support with intuitive workflow automation and role-based access control, the system improves clinical efficiency, reduces administrative overhead, and enhances patient safety through better coordination and real-time visibility. The architecture's zero-configuration deployment model makes it immediately adoptable in diverse hospital IT environments, from small clinics to large multi-departmental medical centers.
+
+\printcredits % Not standard IEEE but used here for acknowledgments
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
