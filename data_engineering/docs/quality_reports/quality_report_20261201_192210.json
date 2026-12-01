@@ -1,0 +1,473 @@
+{
+  "timestamp": "2026-12-01T19:22:10.589354",
+  "tables": {
+    "patients.csv": {
+      "shape": {
+        "rows": 35,
+        "columns": 14
+      },
+      "memory_kb": 22.5,
+      "dtypes": {
+        "patient_id": "str",
+        "name": "str",
+        "age": "int64",
+        "gender": "str",
+        "admission_date": "str",
+        "discharge_date": "str",
+        "department": "str",
+        "diagnosis": "str",
+        "severity": "str",
+        "length_of_stay": "int64",
+        "insurance_type": "str",
+        "billing_amount": "int64",
+        "payment_status": "str",
+        "readmitted_30d": "str"
+      },
+      "missing_values": [],
+      "duplicates": 0,
+      "outliers_iqr": {
+        "age": {
+          "count": 0,
+          "percentage": 0.0,
+          "lower_bound": 6.75,
+          "upper_bound": 80.75,
+          "min_value": "27",
+          "max_value": "66"
+        },
+        "length_of_stay": {
+          "count": 0,
+          "percentage": 0.0,
+          "lower_bound": -3.0,
+          "upper_bound": 13.0,
+          "min_value": "1",
+          "max_value": "10"
+        },
+        "billing_amount": {
+          "count": 1,
+          "percentage": 2.86,
+          "lower_bound": -91500.0,
+          "upper_bound": 276500.0,
+          "min_value": "15000",
+          "max_value": "280000"
+        }
+      },
+      "range_violations": {
+        "age": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 0,
+          "expected_max": 120,
+          "actual_min": "27",
+          "actual_max": "66"
+        },
+        "length_of_stay": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 0,
+          "expected_max": 365,
+          "actual_min": "1",
+          "actual_max": "10"
+        },
+        "billing_amount": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 0,
+          "expected_max": 1000000,
+          "actual_min": "15000",
+          "actual_max": "280000"
+        }
+      },
+      "date_consistency": {
+        "admission_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        },
+        "discharge_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        },
+        "admission_vs_discharge": {
+          "admission_after_discharge_count": 0,
+          "admission_after_discharge_pct": 0.0
+        }
+      },
+      "categorical_consistency": {
+        "gender": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 2
+        },
+        "department": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 6
+        },
+        "diagnosis": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 35
+        },
+        "severity": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 3
+        },
+        "insurance_type": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 2
+        },
+        "payment_status": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 3
+        },
+        "readmitted_30d": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 2
+        }
+      }
+    },
+    "visits.csv": {
+      "shape": {
+        "rows": 49,
+        "columns": 13
+      },
+      "memory_kb": 27.2,
+      "dtypes": {
+        "visit_id": "str",
+        "patient_id": "str",
+        "visit_date": "str",
+        "visit_type": "str",
+        "department": "str",
+        "doctor_id": "str",
+        "chief_complaint": "str",
+        "vitals_bp": "str",
+        "vitals_hr": "int64",
+        "vitals_spo2": "int64",
+        "vitals_temp": "float64",
+        "vitals_rr": "int64",
+        "notes": "str"
+      },
+      "missing_values": [],
+      "duplicates": 0,
+      "outliers_iqr": {
+        "vitals_hr": {
+          "count": 0,
+          "percentage": 0.0,
+          "lower_bound": 57.0,
+          "upper_bound": 129.0,
+          "min_value": "74",
+          "max_value": "118"
+        },
+        "vitals_spo2": {
+          "count": 3,
+          "percentage": 6.12,
+          "lower_bound": 90.5,
+          "upper_bound": 102.5,
+          "min_value": "86",
+          "max_value": "99"
+        },
+        "vitals_temp": {
+          "count": 5,
+          "percentage": 10.2,
+          "lower_bound": 36.05,
+          "upper_bound": 38.05,
+          "min_value": 36.6,
+          "max_value": 39.5
+        },
+        "vitals_rr": {
+          "count": 0,
+          "percentage": 0.0,
+          "lower_bound": 7.0,
+          "upper_bound": 31.0,
+          "min_value": "14",
+          "max_value": "30"
+        },
+        "vitals_systolic": {
+          "count": 2,
+          "percentage": 4.08,
+          "lower_bound": 92.0,
+          "upper_bound": 172.0,
+          "min_value": "116",
+          "max_value": "182"
+        },
+        "vitals_diastolic": {
+          "count": 1,
+          "percentage": 2.04,
+          "lower_bound": 63.0,
+          "upper_bound": 103.0,
+          "min_value": "74",
+          "max_value": "104"
+        }
+      },
+      "range_violations": {
+        "vitals_hr": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 30,
+          "expected_max": 200,
+          "actual_min": "74",
+          "actual_max": "118"
+        },
+        "vitals_spo2": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 70,
+          "expected_max": 100,
+          "actual_min": "86",
+          "actual_max": "99"
+        },
+        "vitals_temp": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 34,
+          "expected_max": 42,
+          "actual_min": 36.6,
+          "actual_max": 39.5
+        },
+        "vitals_rr": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 5,
+          "expected_max": 50,
+          "actual_min": "14",
+          "actual_max": "30"
+        }
+      },
+      "date_consistency": {
+        "visit_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        }
+      },
+      "categorical_consistency": {
+        "visit_type": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 3
+        },
+        "department": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 6
+        },
+        "doctor_id": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 6
+        }
+      }
+    },
+    "billing.csv": {
+      "shape": {
+        "rows": 150,
+        "columns": 13
+      },
+      "memory_kb": 73.0,
+      "dtypes": {
+        "billing_id": "str",
+        "patient_id": "str",
+        "visit_id": "str",
+        "service_date": "str",
+        "service_code": "str",
+        "service_description": "str",
+        "quantity": "int64",
+        "unit_price": "int64",
+        "total_amount": "int64",
+        "insurance_covered": "int64",
+        "patient_paid": "int64",
+        "payment_status": "str",
+        "payment_date": "str"
+      },
+      "missing_values": [],
+      "duplicates": 0,
+      "outliers_iqr": {
+        "quantity": {
+          "count": 0,
+          "percentage": 0.0,
+          "lower_bound": 1.0,
+          "upper_bound": 1.0,
+          "min_value": "1",
+          "max_value": "1"
+        },
+        "unit_price": {
+          "count": 13,
+          "percentage": 8.67,
+          "lower_bound": -5500.0,
+          "upper_bound": 11300.0,
+          "min_value": "30",
+          "max_value": "250000"
+        },
+        "total_amount": {
+          "count": 13,
+          "percentage": 8.67,
+          "lower_bound": -5500.0,
+          "upper_bound": 11300.0,
+          "min_value": "30",
+          "max_value": "250000"
+        },
+        "insurance_covered": {
+          "count": 13,
+          "percentage": 8.67,
+          "lower_bound": -4400.0,
+          "upper_bound": 9040.0,
+          "min_value": "24",
+          "max_value": "200000"
+        },
+        "patient_paid": {
+          "count": 13,
+          "percentage": 8.67,
+          "lower_bound": -1100.0,
+          "upper_bound": 2260.0,
+          "min_value": "6",
+          "max_value": "50000"
+        }
+      },
+      "range_violations": {
+        "quantity": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 1,
+          "expected_max": 100,
+          "actual_min": "1",
+          "actual_max": "1"
+        },
+        "unit_price": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 0,
+          "expected_max": 500000,
+          "actual_min": "30",
+          "actual_max": "250000"
+        },
+        "total_amount": {
+          "count": 0,
+          "percentage": 0.0,
+          "expected_min": 0,
+          "expected_max": 500000,
+          "actual_min": "30",
+          "actual_max": "250000"
+        }
+      },
+      "date_consistency": {
+        "service_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        },
+        "payment_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        }
+      },
+      "categorical_consistency": {
+        "service_code": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 68
+        },
+        "service_description": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 67
+        },
+        "payment_status": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 1
+        }
+      }
+    },
+    "beds.csv": {
+      "shape": {
+        "rows": 16,
+        "columns": 8
+      },
+      "memory_kb": 6.7,
+      "dtypes": {
+        "bed_id": "str",
+        "ward": "str",
+        "bed_type": "str",
+        "status": "str",
+        "patient_id": "str",
+        "admission_date": "str",
+        "discharge_date": "str",
+        "last_cleaned": "str"
+      },
+      "missing_values": [
+        {
+          "column": "patient_id",
+          "missing_count": 9,
+          "missing_pct": 56.25
+        },
+        {
+          "column": "admission_date",
+          "missing_count": 9,
+          "missing_pct": 56.25
+        },
+        {
+          "column": "last_cleaned",
+          "missing_count": 9,
+          "missing_pct": 56.25
+        }
+      ],
+      "duplicates": 0,
+      "outliers_iqr": {},
+      "range_violations": {},
+      "date_consistency": {
+        "admission_date": {
+          "invalid_format_count": 9,
+          "invalid_format_pct": 56.25
+        },
+        "discharge_date": {
+          "invalid_format_count": 0,
+          "invalid_format_pct": 0.0
+        },
+        "last_cleaned": {
+          "invalid_format_count": 9,
+          "invalid_format_pct": 56.25
+        },
+        "admission_vs_discharge": {
+          "admission_after_discharge_count": 0,
+          "admission_after_discharge_pct": 0.0
+        }
+      },
+      "categorical_consistency": {
+        "ward": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 5
+        },
+        "bed_type": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 3
+        },
+        "status": {
+          "whitespace_issues": 0,
+          "case_inconsistency_count": 0,
+          "unique_values": 3
+        }
+      }
+    }
+  },
+  "referential_integrity": {
+    "visits_orphan_patients": {
+      "count": 0,
+      "orphan_ids": []
+    },
+    "billing_orphan_patients": {
+      "count": 0,
+      "orphan_ids": []
+    },
+    "billing_orphan_visits": {
+      "count": 0,
+      "orphan_ids": []
+    },
+    "beds_orphan_patients": {
+      "count": 0,
+      "orphan_ids": []
+    }
+  }
+}

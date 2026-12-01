@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "databases": [
+    {
+      "name": "CareFlow AI Data Warehouse",
+      "engine": "sqlite",
+      "details": {
+        "db": "/metabase-data/careflow.db"
+      },
+      "tables": [
+        {
+          "name": "fact_encounter",
+          "display_name": "Patient Encounters",
+          "description": "Fact table combining visits, clinical vitals, billing, and bed utilization",
+          "dimensions": [
+            {"name": "visit_id", "type": "category", "description": "Unique visit identifier"},
+            {"name": "patient_id", "type": "category", "description": "Patient identifier"},
+            {"name": "visit_type", "type": "category", "description": "Type of visit (Admission, Follow-up, Discharge)"},
+            {"name": "department", "type": "category", "description": "Clinical department"},
+            {"name": "doctor_id", "type": "category", "description": "Attending physician"},
+            {"name": "severity", "type": "category", "description": "Patient severity level"},
+            {"name": "chief_complaint", "type": "text", "description": "Primary complaint"},
+            {"name": "ward", "type": "category", "description": "Hospital ward"},
+            {"name": "visit_date", "type": "date", "description": "Visit date"},
+            {"name": "admission_date", "type": "date", "description": "Admission date"},
+            {"name": "discharge_date", "type": "date", "description": "Discharge date"}
+          ],
+          "metrics": [
+            {"name": "total_visits", "type": "count", "description": "Total number of visits"},
+            {"name": "unique_patients", "type": "count_distinct", "field": "patient_id", "description": "Unique patients"},
+            {"name": "avg_los", "type": "average", "field": "length_of_stay", "description": "Average length of stay"},
+            {"name": "total_revenue", "type": "sum", "field": "total_billed", "description": "Total billed amount"},
+            {"name": "insurance_revenue", "type": "sum", "field": "insurance_paid", "description": "Insurance payments"},
+            {"name": "patient_revenue", "type": "sum", "field": "patient_paid", "description": "Patient payments"},
+            {"name": "critical_cases", "type": "sum", "field": "is_critical", "description": "Critical severity cases"},
+            {"name": "readmission_rate", "type": "average", "field": "readmitted_30d", "description": "30-day readmission rate"},
+            {"name": "avg_vital_severity", "type": "average", "field": "vital_severity_score", "description": "Average clinical severity score"}
+          ],
+          "segments": [
+            {"name": "Critical Patients", "filter": [["severity", "=", "Critical"]]},
+            {"name": "Cardiology Dept", "filter": [["department", "=", "Cardiology"]]},
+            {"name": "ICU Ward", "filter": [["ward", "=", "Icu"]]},
+            {"name": "Readmitted", "filter": [["readmitted_30d", "=", true]]},
+            {"name": "Weekend Admissions", "filter": [["is_weekend_admission", "=", true]]}
+          ]
+        },
+        {
+          "name": "fact_billing",
+          "display_name": "Billing Line Items",
+          "description": "Detailed billing records for each service",
+          "dimensions": [
+            {"name": "billing_id", "type": "category"},
+            {"name": "patient_id", "type": "category"},
+            {"name": "visit_id", "type": "category"},
+            {"name": "service_code", "type": "category"},
+            {"name": "service_description", "type": "category"},
+            {"name": "payment_status", "type": "category"},
+            {"name": "service_date", "type": "date"},
+            {"name": "payment_date", "type": "date"}
+          ],
+          "metrics": [
+            {"name": "total_billed", "type": "sum", "field": "total_amount"},
+            {"name": "insurance_paid", "type": "sum", "field": "insurance_covered"},
+            {"name": "patient_paid", "type": "sum", "field": "patient_paid"},
+            {"name": "avg_service_price", "type": "average", "field": "unit_price"},
+            {"name": "insurance_coverage_pct", "type": "average", "field": "insurance_coverage_pct"}
+          ],
+          "segments": [
+            {"name": "Pending Payments", "filter": [["payment_status", "=", "Pending"]]},
+            {"name": "High Value Services", "filter": [["total_amount", ">", "50000"]]}
+          ]
+        },
+        {
+          "name": "dim_patient",
+          "display_name": "Patients",
+          "description": "Patient demographics and clinical information",
+          "dimensions": [
+            {"name": "patient_id", "type": "category"},
+            {"name": "name", "type": "text"},
+            {"name": "age", "type": "numeric"},
+            {"name": "gender", "type": "category"},
+            {"name": "department", "type": "category"},
+            {"name": "diagnosis", "type": "category"},
+            {"name": "severity", "type": "category"},
+            {"name": "insurance_type", "type": "category"},
+            {"name": "age_group", "type": "category"},
+            {"name": "readmitted_30d", "type": "boolean"}
+          ],
+          "metrics": [
+            {"name": "patient_count", "type": "count"},
+            {"name": "avg_age", "type": "average", "field": "age"}
+          ]
+        },
+        {
+          "name": "dim_department",
+          "display_name": "Departments",
+          "dimensions": [
+            {"name": "dept_key", "type": "numeric"},
+            {"name": "department_name", "type": "category"}
+          ]
+        },
+        {
+          "name": "dim_ward",
+          "display_name": "Wards",
+          "dimensions": [
+            {"name": "ward_key", "type": "numeric"},
+            {"name": "ward", "type": "category"},
+            {"name": "bed_type", "type": "category"}
+          ]
+        },
+        {
+          "name": "dim_service",
+          "display_name": "Services",
+          "dimensions": [
+            {"name": "service_code", "type": "category"},
+            {"name": "service_description", "type": "category"}
+          ]
+        },
+        {
+          "name": "dim_doctor",
+          "display_name": "Doctors",
+          "dimensions": [
+            {"name": "doctor_key", "type": "numeric"},
+            {"name": "doctor_id", "type": "category"}
+          ]
+        },
+        {
+          "name": "dim_time",
+          "display_name": "Time Dimension",
+          "dimensions": [
+            {"name": "date_key", "type": "numeric"},
+            {"name": "date", "type": "date"},
+            {"name": "year", "type": "numeric"},
+            {"name": "quarter", "type": "numeric"},
+            {"name": "month", "type": "numeric"},
+            {"name": "month_name", "type": "category"},
+            {"name": "week", "type": "numeric"},
+            {"name": "weekday_name", "type": "category"},
+            {"name": "is_weekend", "type": "boolean"}
+          ]
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "CareFlow AI - Hospital Operations Dashboard",
+      "description": "Executive dashboard for hospital operations monitoring",
+      "cards": [
+        {
+          "name": "Total Visits (KPI)",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "aggregation": [["count", ["field", "visit_id", {"base-type": "type/Text"}]]]
+            }
+          },
+          "display": "scalar",
+          "visualization_settings": {
+            "scalar.show_comparison": true,
+            "scalar.comparison_type": "previous_period"
+          }
+        },
+        {
+          "name": "Unique Patients (KPI)",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "aggregation": [["count-distinct", ["field", "patient_id", {"base-type": "type/Text"}]]]
+            }
+          },
+          "display": "scalar",
+          "visualization_settings": {
+            "scalar.show_comparison": true
+          }
+        },
+        {
+          "name": "Avg Length of Stay (KPI)",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "aggregation": [["average", ["field", "length_of_stay", {"base-type": "type/Integer"}]]]
+            }
+          },
+          "display": "scalar",
+          "visualization_settings": {
+            "scalar.prefix": "",
+            "scalar.suffix": " days"
+          }
+        },
+        {
+          "name": "Total Revenue (KPI)",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "aggregation": [["sum", ["field", "total_billed", {"base-type": "type/Float"}]]]
+            }
+          },
+          "display": "scalar",
+          "visualization_settings": {
+            "scalar.prefix": "₹",
+            "scalar.show_comparison": true
+          }
+        },
+        {
+          "name": "Visits by Department",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "breakout": [["field", "department", {"base-type": "type/Text"}]],
+              "aggregation": [["count", ["field", "visit_id", {"base-type": "type/Text"}]]],
+              "order-by": [[["aggregation", 0], "desc"]]
+            }
+          },
+          "display": "bar",
+          "visualization_settings": {
+            "graph.dimensions": ["department"],
+            "graph.metrics": ["count"]
+          }
+        },
+        {
+          "name": "Monthly Visit Trend",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "breakout": [["field", "visit_date", {"base-type": "type/DateTime"}], "month"],
+              "aggregation": [["count", ["field", "visit_id", {"base-type": "type/Text"}]]],
+              "order-by": [[["field", "visit_date", {"base-type": "type/DateTime"}], "asc"]]
+            }
+          },
+          "display": "line",
+          "visualization_settings": {
+            "graph.dimensions": ["visit_date_month"],
+            "graph.metrics": ["count"]
+          }
+        },
+        {
+          "name": "Severity Distribution",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "breakout": [["field", "severity", {"base-type": "type/Text"}]],
+              "aggregation": [["count", ["field", "visit_id", {"base-type": "type/Text"}]]]
+            }
+          },
+          "display": "pie",
+          "visualization_settings": {
+            "pie.inner_radius": 50
+          }
+        },
+        {
+          "name": "Revenue by Department",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "breakout": [["field", "department", {"base-type": "type/Text"}]],
+              "aggregation": [["sum", ["field", "total_billed", {"base-type": "type/Float"}]]],
+              "order-by": [[["aggregation", 0], "desc"]]
+            }
+          },
+          "display": "bar",
+          "visualization_settings": {
+            "graph.metrics": ["sum"]
+          }
+        },
+        {
+          "name": "Clinical Flags Summary",
+          "dataset_query": {
+            "type": "query",
+            "query": {
+              "source-table": "fact_encounter",
+              "aggregation": [
+                ["sum", ["field", "flag_hypoxemia", {"base-type": "type/Boolean"}]],
+                ["sum", ["field", "flag_tachycardia", {"base-type": "type/Boolean"}]],
+                ["sum", ["field", "flag_hypertension", {"base-type": "type/Boolean"}]],
+                ["sum", ["field", "flag_fever", {"base-type": "type/Boolean"}]]
+              ]
+            }
+          },
+          "display": "table",
+          "visualization_settings": {
+            "table.column_order": ["flag_hypoxemia", "flag_tachycardia", "flag_hypertension", "flag_fever"]
+          }
+        },
+        {
+          "name": "Top 10 Services by Revenue",
+          "dataset_query": {
+            "type": "native",
+            "query": "SELECT service_description, SUM(total_amount) as total_revenue, COUNT(*) as service_count FROM fact_billing GROUP BY service_description ORDER BY total_revenue DESC LIMIT 10"
+          },
+          "display": "bar"
+        },
+        {
+          "name": "Readmission Rate by Severity",
+          "dataset_query": {
+            "type": "native",
+            "query": "SELECT severity, COUNT(DISTINCT patient_id) as patients, SUM(CASE WHEN readmitted_30d THEN 1 ELSE 0 END) as readmissions, ROUND(100.0 * SUM(CASE WHEN readmitted_30d THEN 1 ELSE 0 END) / COUNT(DISTINCT patient_id), 1) as readmission_rate FROM fact_encounter GROUP BY severity ORDER BY readmission_rate DESC"
+          },
+          "display": "table"
+        },
+        {
+          "name": "Bed Occupancy by Ward",
+          "dataset_query": {
+            "type": "native",
+            "query": "SELECT ward, COUNT(*) as total_beds, SUM(CASE WHEN bed_id IS NOT NULL THEN 1 ELSE 0 END) as occupied, ROUND(100.0 * SUM(CASE WHEN bed_id IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*), 1) as occupancy_pct FROM dim_ward dw LEFT JOIN fact_encounter fe ON dw.ward_key = fe.ward_key AND fe.bed_id IS NOT NULL GROUP BY ward"
+          },
+          "display": "table"
+        },
+        {
+          "name": "Insurance vs Patient Payment Mix",
+          "dataset_query": {
+            "type": "native",
+            "query": "SELECT department, SUM(insurance_paid) as insurance_revenue, SUM(patient_paid) as patient_revenue, ROUND(100.0 * SUM(insurance_paid) / SUM(total_billed), 1) as insurance_pct FROM fact_encounter GROUP BY department"
+          },
+          "display": "bar",
+          "visualization_settings": {
+            "graph.series_stacking": "stacked"
+          }
+        }
+      ]
+    }
+  ]
+}

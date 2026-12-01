@@ -1,0 +1,10 @@
+Total unicode chars: 9
+Pos 10874: U+1F4C4 ('📄') Context: \n    print(f"\n📄 JSON report s
+Pos 11330: U+2500 ('─') Context:  f.write(f"\n{'─' * 80}\n")\n  
+Pos 11413: U+2500 ('─') Context:    f.write(f"{'─' * 80}\n")\n  
+Pos 11492: U+00D7 ('×') Context: ['rows']} rows × {table_report
+Pos 14198: U+2500 ('─') Context:  f.write(f"\n{'─' * 80}\n")\n  
+Pos 14281: U+2500 ('─') Context:    f.write(f"{'─' * 80}\n")\n  
+Pos 14583: U+1F4C4 ('📄') Context:   \n    print(f"📄 Text report s
+Pos 15133: U+2713 ('✓') Context:        print(f"✓ Loaded {filen
+Pos 15208: U+2717 ('✗') Context:        print(f"✗ No raw copy f

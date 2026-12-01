@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-01T19:23:36.401596",
+  "source_counts": {
+    "patients_raw": 35,
+    "visits_raw": 49,
+    "billing_raw": 150,
+    "beds_raw": 16
+  },
+  "target_counts": {
+    "dim_patient": 35,
+    "dim_time": 57,
+    "dim_service": 71,
+    "dim_department": 6,
+    "dim_doctor": 6,
+    "dim_ward": 5,
+    "fact_encounter": 49,
+    "fact_billing": 156
+  },
+  "transformations": [
+    "Standardized categorical values (trim, title case)",
+    "Parsed dates to datetime",
+    "Split BP into systolic/diastolic",
+    "Added clinical flags (hypoxemia, tachycardia, hypertension, fever)",
+    "Added vital severity score (0-4)",
+    "Added derived time columns (month, weekday, weekend)",
+    "Added age groups and admission patterns",
+    "Verified billing calculations (quantity x price, insurance + patient = total)",
+    "Built star schema: 6 dimensions + 2 fact tables",
+    "Created referential integrity with foreign keys",
+    "Added data quality flags for downstream monitoring"
+  ]
+}

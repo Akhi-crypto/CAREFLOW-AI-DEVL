@@ -1,0 +1,36 @@
+patient_id,name,age,gender,admission_date,discharge_date,department,diagnosis,severity,length_of_stay,insurance_type,billing_amount,payment_status,readmitted_30d
+PAT001,Rajesh Patil,58,Male,2026-01-15,2026-01-22,Cardiology,Acute Myocardial Infarction,Critical,7,Private,125000,Paid,No
+PAT002,Sunita Kulkarni,66,Female,2026-01-18,2026-01-28,Pulmonology,Community-Acquired Pneumonia,Critical,10,Government,98000,Paid,Yes
+PAT003,Aman Verma,31,Male,2026-01-20,2026-01-21,Emergency,Forearm Laceration,Moderate,1,Private,15000,Paid,No
+PAT004,Harishchandra More,52,Male,2026-01-10,2026-01-18,Cardiology,Hypertensive Urgency,Moderate,8,Private,87000,Paid,No
+PAT005,Deepa Nair,44,Female,2026-01-12,2026-01-19,Pulmonology,Acute Bronchitis,Stable,7,Government,45000,Pending,No
+PAT006,Mohan Bansal,39,Male,2026-01-22,2026-01-25,General Medicine,Gastroenteritis,Stable,3,Private,32000,Paid,No
+PAT007,Priya Sharma,28,Female,2026-01-25,2026-02-02,Cardiology,Unstable Angina,Critical,8,Private,142000,Paid,Yes
+PAT008,Arjun Mehta,61,Male,2026-01-28,2026-02-05,Neurology,Ischemic Stroke,Critical,8,Government,180000,Partial,No
+PAT009,Kavita Joshi,35,Female,2026-02-01,2026-02-04,Orthopedics,Hip Fracture,Moderate,3,Private,95000,Paid,No
+PAT010,Rohit Agarwal,47,Male,2026-02-03,2026-02-08,General Medicine,Dengue Fever,Moderate,5,Government,58000,Paid,No
+PAT011,Sneha Reddy,29,Female,2026-02-05,2026-02-07,Emergency,Allergic Reaction,Moderate,2,Private,28000,Paid,No
+PAT012,Vikram Singh,55,Male,2026-02-07,2026-02-15,Cardiology,Heart Failure,Critical,8,Private,165000,Pending,Yes
+PAT013,Anita Desai,62,Female,2026-02-10,2026-02-20,Pulmonology,COPD Exacerbation,Critical,10,Government,110000,Paid,No
+PAT014,Rajesh Gupta,41,Male,2026-02-12,2026-02-14,General Medicine,Viral Fever,Stable,2,Private,22000,Paid,No
+PAT015,Meera Iyer,33,Female,2026-02-15,2026-02-18,Neurology,Migraine,Stable,3,Government,35000,Paid,No
+PAT016,Sanjay Kumar,49,Male,2026-02-18,2026-02-25,Orthopedics,Knee Replacement,Moderate,7,Private,210000,Paid,No
+PAT017,Pooja Nair,27,Female,2026-02-20,2026-02-22,Emergency,Appendicitis,Moderate,2,Private,78000,Paid,No
+PAT018,Amit Shah,58,Male,2026-02-22,2026-03-01,Cardiology,Atrial Fibrillation,Critical,7,Government,135000,Partial,Yes
+PAT019,Neha Patel,36,Female,2026-02-25,2026-02-28,General Medicine,UTI,Stable,3,Private,25000,Paid,No
+PAT020,Deepak Verma,45,Male,2026-02-28,2026-03-05,Pulmonology,Tuberculosis,Critical,5,Government,85000,Pending,No
+PAT021,Sunita Rao,52,Female,2026-03-01,2026-03-08,Cardiology,Coronary Artery Disease,Critical,7,Private,155000,Paid,No
+PAT022,Ravi Chandra,38,Male,2026-03-03,2026-03-06,Emergency,Chest Pain,Moderate,3,Government,42000,Paid,No
+PAT023,Lakshmi Narayan,60,Female,2026-03-05,2026-03-12,Neurology,Parkinsons Disease,Moderate,7,Private,98000,Paid,No
+PAT024,Arun Prakash,43,Male,2026-03-07,2026-03-10,General Medicine,Diabetes Complication,Critical,3,Government,67000,Partial,Yes
+PAT025,Geeta Menon,31,Female,2026-03-10,2026-03-12,Orthopedics,Ankle Fracture,Moderate,2,Private,56000,Paid,No
+PAT026,Manoj Tiwari,50,Male,2026-03-12,2026-03-19,Pulmonology,Lung Infection,Critical,7,Government,102000,Paid,No
+PAT027,Kiran Bedi,46,Female,2026-03-15,2026-03-17,Emergency,Severe Burns,Critical,2,Private,89000,Paid,No
+PAT028,Ramesh Yadav,54,Male,2026-03-17,2026-03-24,Cardiology,Cardiomyopathy,Critical,7,Government,175000,Pending,Yes
+PAT029,Shalini Chopra,29,Female,2026-03-19,2026-03-21,General Medicine,Food Poisoning,Stable,2,Private,18000,Paid,No
+PAT030,Harish Bhat,42,Male,2026-03-21,2026-03-26,Neurology,Epidural Hematoma,Critical,5,Government,145000,Paid,No
+PAT031,Anjali Singh,34,Female,2026-03-23,2026-03-28,Pulmonology,Asthma Attack,Moderate,5,Private,52000,Paid,No
+PAT032,Vivek Malhotra,48,Male,2026-03-25,2026-04-01,Orthopedics,Spinal Surgery,Critical,7,Private,280000,Paid,No
+PAT033,Deepika Padukone,37,Female,2026-03-27,2026-03-30,Emergency,Drug Overdose,Critical,3,Government,65000,Paid,No
+PAT034,Sanjay Dutt,56,Male,2026-03-29,2026-04-05,Cardiology,Valve Disease,Critical,7,Private,198000,Partial,Yes
+PAT035,Priyanka Chopra,32,Female,2026-03-31,2026-04-03,General Medicine,Thyroid Crisis,Moderate,3,Government,48000,Paid,No

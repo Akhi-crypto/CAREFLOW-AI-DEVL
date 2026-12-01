@@ -1,0 +1,146 @@
+================================================================================
+CAREFLOW AI - DATA QUALITY ASSESSMENT REPORT
+Generated: 2026-12-01T19:22:10.589354
+================================================================================
+
+
+--------------------------------------------------------------------------------
+TABLE: patients.csv
+--------------------------------------------------------------------------------
+Shape: 35 rows x 14 columns
+Memory: 22.5 KB
+
+MISSING VALUES: None
+
+DUPLICATES: 0
+
+OUTLIERS (IQR method):
+  age: 0 (0.0%) [bounds: 6.75 - 80.75]
+  length_of_stay: 0 (0.0%) [bounds: -3.0 - 13.0]
+  billing_amount: 1 (2.86%) [bounds: -91500.0 - 276500.0]
+
+RANGE VIOLATIONS:
+  age: 0 (0.0%) [expected: 0-120, actual: 27-66]
+  length_of_stay: 0 (0.0%) [expected: 0-365, actual: 1-10]
+  billing_amount: 0 (0.0%) [expected: 0-1000000, actual: 15000-280000]
+
+DATE CONSISTENCY:
+  admission_date: 0 invalid formats (0.0%)
+  discharge_date: 0 invalid formats (0.0%)
+  admission_vs_discharge: 0 admissions after discharge
+
+CATEGORICAL CONSISTENCY:
+  gender: 2 unique values, 0 whitespace issues, 0 case inconsistencies
+  department: 6 unique values, 0 whitespace issues, 0 case inconsistencies
+  diagnosis: 35 unique values, 0 whitespace issues, 0 case inconsistencies
+  severity: 3 unique values, 0 whitespace issues, 0 case inconsistencies
+  insurance_type: 2 unique values, 0 whitespace issues, 0 case inconsistencies
+  payment_status: 3 unique values, 0 whitespace issues, 0 case inconsistencies
+  readmitted_30d: 2 unique values, 0 whitespace issues, 0 case inconsistencies
+
+--------------------------------------------------------------------------------
+TABLE: visits.csv
+--------------------------------------------------------------------------------
+Shape: 49 rows x 13 columns
+Memory: 27.2 KB
+
+MISSING VALUES: None
+
+DUPLICATES: 0
+
+OUTLIERS (IQR method):
+  vitals_hr: 0 (0.0%) [bounds: 57.0 - 129.0]
+  vitals_spo2: 3 (6.12%) [bounds: 90.5 - 102.5]
+  vitals_temp: 5 (10.2%) [bounds: 36.05 - 38.05]
+  vitals_rr: 0 (0.0%) [bounds: 7.0 - 31.0]
+  vitals_systolic: 2 (4.08%) [bounds: 92.0 - 172.0]
+  vitals_diastolic: 1 (2.04%) [bounds: 63.0 - 103.0]
+
+RANGE VIOLATIONS:
+  vitals_hr: 0 (0.0%) [expected: 30-200, actual: 74-118]
+  vitals_spo2: 0 (0.0%) [expected: 70-100, actual: 86-99]
+  vitals_temp: 0 (0.0%) [expected: 34-42, actual: 36.6-39.5]
+  vitals_rr: 0 (0.0%) [expected: 5-50, actual: 14-30]
+
+DATE CONSISTENCY:
+  visit_date: 0 invalid formats (0.0%)
+
+CATEGORICAL CONSISTENCY:
+  visit_type: 3 unique values, 0 whitespace issues, 0 case inconsistencies
+  department: 6 unique values, 0 whitespace issues, 0 case inconsistencies
+  doctor_id: 6 unique values, 0 whitespace issues, 0 case inconsistencies
+
+--------------------------------------------------------------------------------
+TABLE: billing.csv
+--------------------------------------------------------------------------------
+Shape: 150 rows x 13 columns
+Memory: 73.0 KB
+
+MISSING VALUES: None
+
+DUPLICATES: 0
+
+OUTLIERS (IQR method):
+  quantity: 0 (0.0%) [bounds: 1.0 - 1.0]
+  unit_price: 13 (8.67%) [bounds: -5500.0 - 11300.0]
+  total_amount: 13 (8.67%) [bounds: -5500.0 - 11300.0]
+  insurance_covered: 13 (8.67%) [bounds: -4400.0 - 9040.0]
+  patient_paid: 13 (8.67%) [bounds: -1100.0 - 2260.0]
+
+RANGE VIOLATIONS:
+  quantity: 0 (0.0%) [expected: 1-100, actual: 1-1]
+  unit_price: 0 (0.0%) [expected: 0-500000, actual: 30-250000]
+  total_amount: 0 (0.0%) [expected: 0-500000, actual: 30-250000]
+
+DATE CONSISTENCY:
+  service_date: 0 invalid formats (0.0%)
+  payment_date: 0 invalid formats (0.0%)
+
+CATEGORICAL CONSISTENCY:
+  service_code: 68 unique values, 0 whitespace issues, 0 case inconsistencies
+  service_description: 67 unique values, 0 whitespace issues, 0 case inconsistencies
+  payment_status: 1 unique values, 0 whitespace issues, 0 case inconsistencies
+
+--------------------------------------------------------------------------------
+TABLE: beds.csv
+--------------------------------------------------------------------------------
+Shape: 16 rows x 8 columns
+Memory: 6.7 KB
+
+MISSING VALUES:
+  patient_id: 9 (56.25%)
+  admission_date: 9 (56.25%)
+  last_cleaned: 9 (56.25%)
+
+DUPLICATES: 0
+
+OUTLIERS: None detected
+
+RANGE VIOLATIONS: None
+
+DATE CONSISTENCY:
+  admission_date: 9 invalid formats (56.25%)
+  discharge_date: 0 invalid formats (0.0%)
+  last_cleaned: 9 invalid formats (56.25%)
+  admission_vs_discharge: 0 admissions after discharge
+
+CATEGORICAL CONSISTENCY:
+  ward: 5 unique values, 0 whitespace issues, 0 case inconsistencies
+  bed_type: 3 unique values, 0 whitespace issues, 0 case inconsistencies
+  status: 3 unique values, 0 whitespace issues, 0 case inconsistencies
+
+--------------------------------------------------------------------------------
+REFERENTIAL INTEGRITY CHECKS
+--------------------------------------------------------------------------------
+
+visits_orphan_patients:
+  Orphan records: 0
+
+billing_orphan_patients:
+  Orphan records: 0
+
+billing_orphan_visits:
+  Orphan records: 0
+
+beds_orphan_patients:
+  Orphan records: 0
