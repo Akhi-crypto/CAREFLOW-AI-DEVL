@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - CareFlow AI{% endblock %}
+
+{% block body_class %}login-page{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+        padding: var(--space-4);
+    }
+    .login-card {
+        width: 100%;
+        max-width: 480px;
+    }
+    .login-header {
+        text-align: center;
+        margin-bottom: var(--space-8);
+    }
+    .login-logo {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+        border-radius: var(--radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto var(--space-4);
+        box-shadow: var(--shadow-lg);
+    }
+    .login-logo svg { width: 32px; height: 32px; color: white; }
+    .role-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; margin-bottom: var(--space-1); }
+    .role-admin { background: #e0e7ff; color: #3730a3; }
+    .role-head_nurse { background: #f3e8ff; color: #7e22ce; }
+    .role-doctor { background: #dbeafe; color: #1e40af; }
+    .role-assistant_doctor { background: #cffafe; color: #0e7490; }
+    .role-nurse { background: #ccfbf1; color: #0f766e; }
+    .role-family { background: #fffbeb; color: #92400e; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+    .quick-login { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
+    .quick-login-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+    @media (max-width: 480px) { .quick-login-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-card card">
+    <div class="card-body p-8">
+        <div class="login-header">
+            <div class="login-logo">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold">CareFlow AI</h1>
+            <p class="text-muted">Smart Hospital Management & AI Patient Coordination</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-5">
+            {{ form.hidden_tag() if form else '' }}
+            
+            <div>
+                <label class="form-label">Employee ID</label>
+                <select name="employee_id" class="form-input" required>
+                    <option value="">Select your account</option>
+                    {% for user in users %}
+                    <option value="{{ user.employee_id }}" data-role="{{ user.role }}">
+                        {{ user.employee_id }} — {{ user.name }} 
+                        <span class="role-badge role-{{ user.role }}">{{ user.get_role_info().label }}</span>
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label">PIN</label>
+                <input type="password" name="pin" class="form-input" placeholder="Enter your PIN" required autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full py-3">
+                Sign In to CareFlow AI
+            </button>
+        </form>
+
+        <div class="quick-login">
+            <p class="text-sm text-muted text-center mb-3">Quick Demo Login</p>
+            <div class="quick-login-grid">
+                <a href="{{ url_for('auth.quick_login', role='admin') }}" class="btn btn-outline text-sm py-2" role="button">Admin</a>
+                <a href="{{ url_for('auth.quick_login', role='head_nurse') }}" class="btn btn-outline text-sm py-2" role="button">Head Nurse</a>
+                <a href="{{ url_for('auth.quick_login', role='doctor') }}" class="btn btn-outline text-sm py-2" role="button">Doctor</a>
+                <a href="{{ url_for('auth.quick_login', role='assistant_doctor') }}" class="btn btn-outline text-sm py-2" role="button">Asst. Doctor</a>
+                <a href="{{ url_for('auth.quick_login', role='nurse') }}" class="btn btn-outline text-sm py-2" role="button">Nurse</a>
+                <a href="{{ url_for('auth.quick_login', role='family') }}" class="btn btn-outline text-sm py-2" role="button">Family</a>
+            </div>
+            <p class="text-xs text-muted text-center mt-3">All demo accounts use PIN: <code>admin123</code></p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.querySelector('select[name="employee_id"]');
+    const pinInput = document.querySelector('input[name="pin"]');
+    
+    select.addEventListener('change', () => {
+        pinInput.focus();
+    });
+});
+</script>
+{% endblock %}

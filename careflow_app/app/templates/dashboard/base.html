@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CareFlow AI{% endblock %}
+
+{% block body_class %}dashboard-layout{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-layout {
+        display: flex;
+        min-height: 100vh;
+    }
+    .sidebar {
+        width: var(--sidebar-width);
+        background: var(--color-surface);
+        border-right: 1px solid var(--color-border);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        transition: width var(--transition-normal);
+    }
+    .sidebar.collapsed { width: var(--sidebar-collapsed); }
+    .sidebar-header { padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
+    .sidebar-logo { display: flex; align-items: center; gap: var(--space-3); }
+    .sidebar-logo svg { width: 32px; height: 32px; color: var(--color-primary); }
+    .sidebar-logo-text { font-weight: 700; font-size: 1.125rem; color: var(--color-text); }
+    .sidebar.collapsed .sidebar-logo-text { display: none; }
+    .sidebar-nav { flex: 1; padding: var(--space-4); overflow-y: auto; }
+    .nav-section { margin-bottom: var(--space-6); }
+    .nav-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-light); margin-bottom: var(--space-2); padding: 0 var(--space-2); }
+    .sidebar.collapsed .nav-section-title { display: none; }
+    .nav-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: 0.875rem; font-weight: 500; transition: all var(--transition-fast); margin-bottom: var(--space-1); text-decoration: none; }
+    .nav-link:hover, .nav-link.active { background: var(--color-primary-light); color: var(--color-primary); }
+    .nav-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .sidebar.collapsed .nav-link { justify-content: center; padding: var(--space-2); }
+    .sidebar.collapsed .nav-link span { display: none; }
+    .sidebar-footer { padding: var(--space-4); border-top: 1px solid var(--color-border); }
+    .user-info { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius-md); background: var(--color-bg); }
+    .sidebar.collapsed .user-info { justify-content: center; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; }
+    .user-details { flex: 1; min-width: 0; }
+    .sidebar.collapsed .user-details { display: none; }
+    .user-name { font-weight: 600; font-size: 0.875rem; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 0.75rem; color: var(--color-text-muted); }
+    .main-content { flex: 1; margin-left: var(--sidebar-width); min-height: 100vh; transition: margin-left var(--transition-normal); }
+    .sidebar.collapsed ~ .main-content { margin-left: var(--sidebar-collapsed); }
+    .top-bar { height: var(--header-height); background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-6); }
+    .page-title { font-size: 1.25rem; font-weight: 600; }
+    .top-bar-actions { display: flex; align-items: center; gap: var(--space-3); }
+    .notification-btn { position: relative; padding: var(--space-2); border-radius: var(--radius-full); color: var(--color-text-muted); background: none; border: none; cursor: pointer; }
+    .notification-btn:hover { background: var(--color-bg); color: var(--color-text); }
+    .notification-badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; background: var(--color-critical); color: white; font-size: 0.625rem; font-weight: 700; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; }
+    .content-area { padding: var(--space-6); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+    .kpi-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); }
+    .kpi-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .kpi-title { font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted); }
+    .kpi-icon { width: 40px; height: 40px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+    .kpi-value { font-size: 2rem; font-weight: 700; color: var(--color-text); line-height: 1; }
+    .kpi-trend { font-size: 0.75rem; color: var(--color-stable); display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+    @media (max-width: 1024px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .main-content { margin-left: 0; } .sidebar.collapsed ~ .main-content { margin-left: 0; } .mobile-menu-btn { display: flex; } }
+    @media (min-width: 1025px) { .mobile-menu-btn { display: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="sidebar-logo-text">CareFlow AI</span>
+        </div>
+    </div>
+    
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="nav-section">
+            <div class="nav-section-title">Dashboard</div>
+            <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <span>Dashboard</span>
+            </a>
+        </div>
+        
+        <div class="nav-section">
+            <div class="nav-section-title">Clinical</div>
+            <a href="{{ url_for('patients.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('patients.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Patients</span>
+            </a>
+            <a href="{{ url_for('beds.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('beds.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v11m0-4h18m0 4v-8a2 2 0 00-2-2H5a2 2 0 00-2 2m4-4h4v4H7V7z"/></svg>
+                <span>Beds & Wards</span>
+            </a>
+            <a href="{{ url_for('nursing.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('nursing.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>Nursing</span>
+            </a>
+            <a href="{{ url_for('ai.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('ai.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                <span>AI Assistant</span>
+            </a>
+        </div>
+        
+        <div class="nav-section">
+            <div class="nav-section-title">Operations</div>
+            <a href="{{ url_for('comms.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('comms.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                <span>Communications</span>
+            </a>
+            <a href="{{ url_for('reports.index') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Reports</span>
+            </a>
+        </div>
+    </nav>
+    
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">{{ current_user.name.split()|map(attribute='0')|join }}</div>
+            <div class="user-details">
+                <div class="user-name">{{ current_user.name }}</div>
+                <div class="user-role">{{ current_user.get_role_info().label }}</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div>
+            <h1 class="page-title">{{ page_title or 'Dashboard' }}</h1>
+        </div>
+        <div class="top-bar-actions">
+            <!-- Notifications -->
+            <button class="notification-btn" id="notificationBtn" aria-label="Notifications">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </button>
+            
+            <!-- Sidebar Toggle (Mobile) -->
+            <button class="mobile-menu-btn btn btn-icon" id="sidebarToggle" aria-label="Toggle menu">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            
+            <!-- User Menu -->
+            <div class="user-info" style="cursor: pointer;" onclick="this.querySelector('.dropdown').classList.toggle('open')">
+                <div class="user-avatar">{{ current_user.name.split()|map(attribute='0')|join }}</div>
+                <div class="user-details" style="display: block;">
+                    <div class="user-name">{{ current_user.name }}</div>
+                    <div class="user-role">{{ current_user.get_role_info().label }}</div>
+                </div>
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                <div class="dropdown" style="position: absolute; top: 100%; right: 0; margin-top: 8px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); min-width: 200px; display: none; z-index: 100;">
+                    <a href="{{ url_for('auth.profile') }}" class="dropdown-item px-3 py-2 text-sm hover:bg-slate-50">Profile</a>
+                    <a href="{{ url_for('auth.change_pin') }}" class="dropdown-item px-3 py-2 text-sm hover:bg-slate-50">Change PIN</a>
+                    <hr class="my-1">
+                    <a href="{{ url_for('auth.logout') }}" class="dropdown-item px-3 py-2 text-sm hover:bg-slate-50 text-red-600">Sign Out</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Content Area -->
+    <main class="content-area" id="mainContent">
+        {% block dashboard_content %}{% endblock %}
+    </main>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99;"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggle = document.getElementById('sidebarToggle');
+    
+    // Mobile sidebar toggle
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+        });
+        
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.style.display = 'none';
+        });
+    }
+    
+    // Dropdown menus
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+        }
+    });
+    
+    // Notification badge update
+    async function updateNotificationBadge() {
+        try {
+            const res = await fetch('/api/notifications/unread-count');
+            const data = await res.json();
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                badge.textContent = data.count;
+                badge.style.display = data.count > 0 ? 'inline-flex' : 'none';
+            }
+        } catch (err) {
+            console.error('Notification poll failed:', err);
+        }
+    }
+    
+    updateNotificationBadge();
+    setInterval(updateNotificationBadge, 60000);
+});
+</script>
+{% endblock %}

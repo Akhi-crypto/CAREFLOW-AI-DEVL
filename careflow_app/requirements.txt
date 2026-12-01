@@ -1,0 +1,29 @@
+# Core Web Framework
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+WTForms==3.1.1
+
+# Database
+psycopg2-binary==2.9.9
+SQLAlchemy==2.0.25
+
+# Data Processing (for ETL pipeline)
+pandas==2.2.0
+numpy==1.26.4
+
+# Configuration
+python-dotenv==1.0.1
+
+# Utilities
+werkzeug==3.0.1
+click==8.1.7
+
+# Visualization (for API chart data)
+# chart.js will be used on frontend via CDN
+
+# Development
+pytest==7.4.4
+pytest-cov==4.1.0
