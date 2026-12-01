@@ -1,9 +1,0 @@
-Total unicode chars: 8
-Pos 827: U+2713 ('✓') Context:        print(f"✓ Java found: {
-Pos 953: U+2717 ('✗') Context: ass\n    print("✗ Java not foun
-Pos 1253: U+2713 ('✓') Context:        print(f"✓ Metabase JAR 
-Pos 1528: U+2713 ('✓') Context:        print(f"✓ Downloaded to
-Pos 1624: U+2717 ('✗') Context:        print(f"✗ Failed to dow
-Pos 1848: U+2717 ('✗') Context:        print(f"✗ CareFlow data
-Pos 2006: U+2713 ('✓') Context: se\n    print(f"✓ Database foun
-Pos 3215: U+2717 ('✗') Context:      print(f"\n✗ Error running
